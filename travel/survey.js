@@ -1,0 +1,63 @@
+/* North-up diagram in the V5 working grid (x east, z towards water).
+   Distance to the ridge and shore is intentionally compressed for visitors.
+   Aerial-image coordinates are independent of the diagram. */
+(()=>{
+const photos={museum:[1161,260],stellar:[1016,320],visitor:[792,474],farm:[1110,491],dolphinHotel:[563,524],emerald:[933,536],pets:[734,550],happy:[773,578],dolphins:[364,572],ocean:[364,572],springs:[548,570],theatre:[1151,600],wheel:[452,636],wonder:[593,686],baoli:[737,726],rainbow:[1041,728],gate:[923,655],plaza:[1182,722],xiyuan:[989,448]};
+const unit=.70,project=([x,z])=>[250+(x-660)*unit,(z-730)*unit];
+const ground={cx:365,cz:-40,w:1380,h:1600};
+// Turn the stair, shops, forecourt, sculpture and theatre as one, so the
+// long street axis rises from the shore instead of hugging it.
+const turn=36,c=Math.cos(turn*Math.PI/180),s=Math.sin(turn*Math.PI/180);
+const street=([x,z])=>[781+(x-755)*c+(z-914)*s,975+(z-914)*c-(x-755)*s];
+const plots={
+ dolphins:[428,360,1.17],dolphinHotel:[526,529,1.38],springs:[532,613,1.04],
+ pets:[697,554,1],happy:[699,690,1],visitor:[845,515,1.13],farm:[1102,749,1],
+ emerald:[861,720,1],villas:[822,793,.73],future:[238,557,1],xiyuan:[1060,561,1],
+ wonder:[491,731,1.46],baoli:[509,910,1.2],theatre:[...street([887,906]),1.02],
+ rainbow:[...street([740,945]),1],gate:[699,879,1],plaza:[...street([803,1019]),1],
+ stellar:[985,407,.83],museum:[1009,246,1.36]
+};
+const atlas={},scale={};
+for(const [id,[x,z,k]] of Object.entries(plots)){atlas[id]=project([x,z]);scale[id]=k*unit}
+const yaw={baoli:-3,visitor:-66,museum:-23,emerald:-127,theatre:-63+turn,plaza:turn,rainbow:turn,dolphins:-43,dolphinHotel:12};
+function build(id,K){
+ if(yaw[id]){
+   const root=K.group(K.g);root.name='site-frame';
+   root.rotation.y=yaw[id]*Math.PI/180;
+   K={...K,g:root}
+ }
+ if(id==='gate')return window.buildGate(K);
+ if(id==='plaza')return window.buildSculpture(K);
+ if(id==='rainbow')return window.buildStreet(K);
+ if(id==='stellar')return window.buildStellar(K);
+ if(id==='xiyuan'||id==='future')return window.buildDistrict(id,K);
+ if(id==='wonder')return window.buildShip(K);
+ if(['dolphins','pets','happy','farm','springs','theatre'].includes(id))return window.buildVenue(id,K);
+ return window.buildHotel(id,K)
+}
+const cameras={};
+function tour(id,defs){
+ const base=id==='ocean'?'dolphins':id,a=(yaw[base]||0)*Math.PI/180;
+ cameras[id]=defs.map(([key,label,x,z,y,angle,tilt,distance,span,depth])=>({
+  key,label,at:[atlas[base][0]+scale[base]*(x*Math.cos(a)+z*Math.sin(a)),y,atlas[base][1]+scale[base]*(z*Math.cos(a)-x*Math.sin(a))],
+  yaw:(yaw[base]||0)+angle,tilt,distance,span,depth
+ }))
+}
+const marine=[['hall','同馆全景',-9,1,6,-9,38,174,122,99],['show','海豚之家',0,9,5,6,24,88,67,56],['door','科普馆入口',-40,32,6,-12,13,57,34,32]];
+tour('dolphins',marine);tour('ocean',[marine[2],marine[0],marine[1]]);
+tour('dolphinHotel',[['court','全景',0,10,9,-3,39,255,143,135],['front','酒店正门',0,-29,14,181,11,123,83,69],['pool','户外泳池',0,28,3,6,44,122,85,68],['lion','海狮与泡泡',-4,27,4,-5,15,63,43,36],['spring','温泉',-11,59,3,-2,53,109,69,63]]);
+tour('farm',[
+ ['meadow','农场全景',-18,-9,4,-4,43,366,230,162],
+ ['arrival','农场入口',-99,-41,4,211,25,107,79,53],
+ ['pitch','足球场',-49,-2,3,-9,29,128,90,69],
+ ['camp','草坪露营',-49,49,3,14,15,84,64,45],
+ ['lamb','小羊牧场',55,51,3,-9,17,79,68,43],
+ ['beds','种植区',55,-52,4,-5,31,104,74,53],
+ ['garden','植物园',61,0,4,-12,32,99,72,52],
+ ['pond','池畔喷泉',-49,-35,6,173,18,102,85,58]
+]);
+tour('happy',[['lawn','广场全景',1,-7,5,-6,44,164,89,82],['swing','观景秋千',-24,10,5,12,24,68,35,32],['sand','沙坑',25,-4,3,11,33,53,27,25],['arch','萌宠乐园门头',-1,-42,11,-4,10,42,28,25]]);
+const data={cameras,yaw,photos,plots,project,atlas,scale,ground,unit,build,street,turn};
+if(typeof module!=='undefined')module.exports=data;
+else window.SURVEY=data;
+})();
