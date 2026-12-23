@@ -15,11 +15,11 @@ const plots={
  emerald:[861,720,1],villas:[822,793,.73],future:[238,557,1],xiyuan:[1060,561,1],
  wonder:[491,731,1.46],baoli:[509,910,1.2],theatre:[...street([887,906]),1.02],
  rainbow:[...street([740,945]),1],gate:[699,879,1],plaza:[...street([803,1019]),1],
- stellar:[985,407,.83],museum:[1009,246,1.36]
+ stellar:[985,407,.83],museum:[952,223,1.04]
 };
 const atlas={},scale={};
 for(const [id,[x,z,k]] of Object.entries(plots)){atlas[id]=project([x,z]);scale[id]=k*unit}
-const yaw={baoli:-3,visitor:-66,museum:-23,emerald:-127,theatre:-63+turn,plaza:turn,rainbow:turn,dolphins:-43,dolphinHotel:12};
+const yaw={baoli:-3,visitor:-66,museum:0,emerald:-127,theatre:-63+turn,plaza:turn,rainbow:turn,dolphins:-43,dolphinHotel:12};
 function build(id,K){
  if(yaw[id]){
    const root=K.group(K.g);root.name='site-frame';
@@ -57,6 +57,12 @@ tour('farm',[
  ['pond','池畔喷泉',-49,-35,6,173,18,102,85,58]
 ]);
 tour('happy',[['lawn','广场全景',1,-7,5,-6,44,164,89,82],['swing','观景秋千',-24,10,5,12,24,68,35,32],['sand','沙坑',25,-4,3,11,33,53,27,25],['arch','萌宠乐园门头',-1,-42,11,-4,10,42,28,25]]);
+tour('museum',[
+ ['campus','全景',51,16,4,0,50,320,173,119],
+ ['arrival','游客中心',119,48,5,32,14,105,47,41],
+ ['shell','主馆',-2,-3,6,-11,47,138,88,70],
+ ['cinema','4D 影院',58,1,4,17,33,68,35,32]
+]);
 const data={cameras,yaw,photos,plots,project,atlas,scale,ground,unit,build,street,turn};
 if(typeof module!=='undefined')module.exports=data;
 else window.SURVEY=data;

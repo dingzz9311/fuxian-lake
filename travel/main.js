@@ -25,6 +25,8 @@ inside.baoli={...inside.baoli,tip:'从庭院望向酒店，左手是山茶花园
 const zoneArt=new Set(['farm','xiyuan','happy']);
 const pictureRoot=id=>zoneArt.has(id)?'travel/':'pixel/inn/';
 outside.museum.name=inside.museum.name;
+inside.museum.intro='从金色花树旁的游客中心出发，沿彩色步道走向白色螺旋形主馆。主馆旁独立的白色椭圆建筑是 4D 影院。';
+inside.museum.tip='游客中心后方设有室外停车区，车行入口请以现场标识为准。';
 inside.happy={id:'happy',name:'欢乐广场',type:'亲子游乐',en:'Happy Plaza',intro:'翡翠湾酒店对面，彩色圆环下挂着一圈秋千，沙坑在草坪另一侧。顺着草坪边缘的弧形小径走，找到白色拱门和橙色圆点立柱，就到了通往萌宠乐园的下坡路。',tip:'从广场到山谷有高差，带小朋友下坡时请留意脚下。',image:'happy.webp'};
 inside.xiyuan={id:'xiyuan',name:'翡翠湾喜苑',type:'二期住宅',en:'Emerald Bay Residences',intro:'从星海湾顺着寒武纪大道往湖边走，路旁错落的楼群是翡翠湾喜苑。这里是度假村的二期住宅区。',tip:'住宅区与翡翠湾酒店分开。到酒店办理入住，请在园区目录选择「翡翠湾酒店」。',image:'xiyuan.webp'};
 inside.pets={...inside.pets,intro:'从欢乐广场沿草坪边的小径走，穿过动物拱门，下坡进入山谷。先去小牧场看看羊驼，再沿溪谷找环尾狐猴和犀鸟。',tip:'可以在地图上切换动物近景。园内各区为游览示意，请以现场导览为准。'};
@@ -68,42 +70,75 @@ const {lots,forSpot}=WinterScene;
 let parking='',winter=false,beforeWinter=false,programTab='park',programDate=-1,programOrigin='',lastScroll=0;
 const badge=D.createElement('div');
 badge.id='extras';
-badge.innerHTML=`<button class="nightPass" data-do="program" aria-label="仙湖奇迹夜 · 双旦活动时间表">
-<svg viewBox="0 0 166 54" fill="none" aria-hidden="true">
-<defs>
-<linearGradient id="velvet" x2="0" y2="1"><stop stop-color="#e4515c"/><stop offset=".42" stop-color="#bc2447"/><stop offset="1" stop-color="#751638"/></linearGradient>
-<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fffddd"/><stop offset=".45" stop-color="#f9b056"/><stop offset="1" stop-color="#ffdc8e"/></linearGradient>
-</defs>
-<path d="M22 17Q94 4 160 14L152 29L162 44Q97 39 29 48Z" fill="#7b1837" stroke="#7b1837" stroke-width="5"/>
-<path d="M22 14Q94 1 160 11L152 26L162 41Q97 36 29 45Z" fill="url(#velvet)" stroke="url(#rim)" stroke-width="2"/>
-<g stroke="url(#rim)" stroke-width="1.7">
-<circle cx="26" cy="27" r="23" fill="#471847"/>
-<circle cx="26" cy="25" r="15.5" fill="#6d2157"/>
-<path d="M26 10V40M11 25H41M15 14L37 36M37 14L15 36M19 11L33 39M33 11L19 39M12 18L40 32M12 32L40 18" stroke-width=".86"/>
-<path d="M16 44L26 24L36 44M18 40H34" stroke-width="3.2"/>
-</g>
-<g fill="#fff3b9"><path d="M26 15L28 22L36 25L28 27L26 35L24 27L16 25L24 22Z"/>
-${Array.from({length:12},(_,i)=>'<circle cx="26" cy="9" r="2.2" transform="rotate('+i*30+' 26 25)"/>').join('')}
-<path d="M44 0L46 6L51 8L46 10L44 16L42 10L37 8L42 6ZM5 32L7 37L11 39L7 40L5 46L4 40L0 39L4 37Z"/></g>
-<path d="M141 21L145 25L141 29" stroke="#ffe2a7" stroke-width="2" stroke-linecap="round"/></svg>
-<strong>仙湖奇迹夜</strong></button>
-<button data-do="parking" class="parkSwitch"><b>P</b><span>停车</span></button>`;
-$('#head').after(badge);
+badge.innerHTML=`<button class="nightPass" data-do="program"><img src="travel/snowglass.svg" alt=""><strong>仙湖奇迹夜</strong>${ico('right',13)}</button>
+<button data-do="parking" class="parkSwitch">P</button>`;
+$('#head').append(badge);
 const snow=D.createElement('div');snow.id='flurries';snow.setAttribute('aria-hidden','true');
-snow.innerHTML=Array.from({length:26},(_,i)=>'<i style="left:'+((i*53)%100)+'%;animation-delay:-'+(i*1.33%10)+'s;animation-duration:'+(7+i%6)+'s">'+(i%6?'·':'❄')+'</i>').join('');
+snow.innerHTML=Array.from({length:48},(_,i)=>'<i style="left:'+((i*53)%100)+'%;animation-delay:-'+(i*1.33%10)+'s;animation-duration:'+(7+i%6)+'s"></i>').join('');
+const wreath=D.createElement('canvas');
+wreath.id='boughs';snow.prepend(wreath);
 G.append(snow);
+ // Snow-covered boughs frame the lake. Draw once at the display scale.
+ function winterFrame(){
+   const c=wreath.getContext('2d'),ratio=min(2,devicePixelRatio);
+   const h=clamp(H*.25,145,246),width=min(150,W*.31);
+   wreath.width=round(W*ratio);wreath.height=round(h*ratio);
+   c.scale(ratio,ratio);
+   const rnd=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
+   let seed=882;
+   function twig(x,y,a,len){
+     c.save();c.translate(x,y);c.rotate(a);
+     c.strokeStyle='#193c56';c.lineWidth=2.5;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke();
+     for(let j=0;j<44;j++){
+       const t=j/44,r=6+10*rnd();
+       for(const side of [-1,1]){
+         c.strokeStyle=side<0?(rnd()<.42?'#acd1eb':'#668eb3'):(rnd()<.57?'#112e47':'#235672');
+         c.lineWidth=1+rnd();
+         c.beginPath();c.moveTo(t*len,0);c.lineTo(len*t+r*.74,side*r*(1-t*.6));c.stroke()
+       }
+     }
+     const gradient=c.createLinearGradient(0,-14,0,3);
+     gradient.addColorStop(0,'#e7f7ff');gradient.addColorStop(.44,'#b6d6f1');gradient.addColorStop(1,'#5384b6');
+     c.fillStyle=gradient;
+     c.beginPath();c.moveTo(-4,-4);c.quadraticCurveTo(3,-19,len*.39,-12);
+     c.quadraticCurveTo(len*.61,-16,len*.94,-6);c.quadraticCurveTo(len*.75,-2,len*.63,-3);
+     c.quadraticCurveTo(len*.35,6,-4,-4);c.fill();c.restore()
+   }
+   for(const side of [1,-1]){
+     c.save();c.translate(side<0?W:0,h);c.scale(side*width/120,h/200);
+     for(let i=0;i<14;i++){
+       const y=-178+13*i+(side<0?5:0),x=-24+24*(i/14)**2;
+       const len=29+rnd()*17+41*(i/14)**3;
+       twig(x,y,.22-rnd()*.84,len);
+       if(i%4===1){
+         const u=x+len*.84,v=y+2;
+         const light=c.createRadialGradient(u,v,0,u,v,16);
+         light.addColorStop(0,'#fffee2');light.addColorStop(.13,'#ffdf87');light.addColorStop(.33,'#ffae42a3');light.addColorStop(1,'#ffa32e00');
+         c.fillStyle=light;c.fillRect(u-16,v-16,32,32)
+       }
+     }
+     c.restore()
+   }
+ }
+
 function extras(){
  const festive=winter&&park&&!aerial&&window.nightMode;
+ if(window.winterMode!==festive)$('#sky')._view='';
  window.winterMode=festive;
  G.classList.toggle('winter',festive);G.classList.toggle('parking',!!parking);
  badge.querySelector('.parkSwitch').hidden=!park||aerial;
- badge.querySelector('.parkSwitch span').textContent=parking?'退出停车':'停车';
+ badge.querySelector('.parkSwitch').setAttribute('aria-label',parking?'退出停车':'查看停车场');
  badge.querySelector('.parkSwitch').setAttribute('aria-pressed',!!parking);
 }
 function setWinter(enable){
  if(enable&&!winter)beforeWinter=window.nightMode;
  if(!enable)window.nightMode=beforeWinter;
  winter=enable;
+ if(historyOK)try{
+   const url=new URL(location.href);
+   if(enable)url.searchParams.set('winter','1');else url.searchParams.delete('winter');
+   history.replaceState(history.state,'',url)
+ }catch{}
  if(enable){
   if(!park)enter();
   if(aerial){aerial=false;initScene();reset(false)}
@@ -147,19 +182,19 @@ function findLot(key,smooth=true){
  const lot=lots[key];
  if(!lot)return aim(home(),smooth);
  const [x,z]=SURVEY.project(lot),shared=key==='shared';
- aim({x,z,y:1,lens:0,s:min(W/(shared?124:138),(botY-topY)/111),yaw:shared?46:0,tilt:shared?39:56},smooth)
+ aim({x,z,y:1,lens:0,s:min(W/(shared?124:key==='museum'?87:138),(botY-topY)/111),yaw:shared?46:0,tilt:shared?39:56},smooth)
 }
 function lotCard(){
  const l=lots[parking];
  const title=parking==='shared'?'共用车库 · 下沉入口':l?l[2]:'园区停车指引';
- const help=!l?'点 P 定位 · 4 家酒店及 3 处车场':l[3]==='地下停车场'?'地下车库 · 入口见现场标识':parking==='shared'?'仙湖奇迹世界、彩虹广场、大剧院':parking==='pets'?'寒武纪大道 · 小型地面停车场':'海豚之家与科普馆共用';
+ const help=!l?'点 P 定位 · 4 家酒店及 4 处车场':l[3]==='地下停车场'?'地下车库 · 入口见现场标识':parking==='shared'?'仙湖奇迹世界、彩虹广场、大剧院':parking==='pets'?'寒武纪大道 · 小型地面停车场':parking==='museum'?'游客中心后方 · 室外停车场':'海豚之家与科普馆共用';
  tray.classList.remove('longName','directions');
  tray.innerHTML='<b class="bigP">P</b><div class="placeTitle"><b>'+title+'</b><small>'+help+'</small></div>'+btn('lotList','停车列表'+ico('right',13),'gold');
  tray.dataset.default='lotList'
 }
 function lotList(){
  page('停车指引','<p class="minor">选择地点，在园区图上查看。酒店标记仅示意所在位置，具体车库入口请按现场指示。</p>'+
- Object.entries(lots).map(([k,l])=>btn('lot:'+k,'<b class="bigP">P</b><span><b>'+l[2]+'</b><small>'+l[3]+'</small></span>'+ico('right',14),'lotRow')).join('')+btn('lot:all','查看所有停车点','routeLink'),'7 处')
+ Object.entries(lots).map(([k,l])=>btn('lot:'+k,'<b class="bigP">P</b><span><b>'+l[2]+'</b><small>'+l[3]+'</small></span>'+ico('right',14),'lotRow')).join('')+btn('lot:all','查看所有停车点','routeLink'),Object.keys(lots).length+' 处')
 }
 function lotPins(){
  const html=[],placed=[];
@@ -171,8 +206,8 @@ function lotPins(){
  // neighbouring labels need to move apart on a phone or a rotated map.
  points.sort((a,b)=>Number(b.k===parking)-Number(a.k===parking)||a.v-b.v);
  for(const {k,l,u,v} of points){
-  const sel=k===parking,half=max(21,6+l[5].length*5.6);
-  const tx=clamp(u,half+3,W-half-3),ty=clamp(v-(sel?69:27),topY+25,botY-24);
+  const sel=k===parking,half=17;
+  const tx=clamp(u,half+3,W-half-3),ty=clamp(v-(sel?56:27),topY+25,botY-24);
   let best=Infinity,x=tx,y=ty;
   for(const dx of [0,54,-54,106,-106])for(const dy of [0,48,-48,96,-96]){
    const a=clamp(tx+dx,half+3,W-half-3),b=clamp(ty+dy,topY+25,botY-24);
@@ -182,7 +217,7 @@ function lotPins(){
   placed.push({x,y,half});
   const angle=Math.atan2(y-v,x-u),dist=hypot(x-u,y-v);
   html.push('<i class="pinStem" style="left:'+px(u)+';top:'+px(v)+';width:'+px(dist)+';transform:rotate('+angle+'rad)"></i>'+
-   '<button class="carPin '+(sel?'chosen':'')+'" data-loc="park-'+k+'" aria-label="'+l[2]+'" style="transform:translate('+px(x)+','+px(y)+') translate(-50%,-50%)"><b>P</b><small>'+l[5]+'</small></button>')
+   '<button class="carPin '+(sel?'chosen':'')+'" data-loc="park-'+k+'" aria-label="'+l[2]+'" style="transform:translate('+px(x)+','+px(y)+') translate(-50%,-50%)"><b>P</b></button>')
  }
  return html.join('')
 }
@@ -219,10 +254,10 @@ function dock(){
  if(parking)return lotCard();
  const id=selected(),p=get(id),intro=park&&!id,enter=!park&&id==='resort';
  const name=beachView?(beachView===1?'湖畔漫游 · 西侧':'湖畔漫游 · 东侧'):passage?'仙湖奇迹世界入口':intro?(window.winterMode?'仙湖奇迹夜':window.nightMode&&!aerial?'小镇夜游':'探索园区'):id==='museum'?short.museum:p.name;
- const note=beachView?'沿湖大道 · 码头与沙滩':passage?'下广场 → 彩虹广场 → 时空光轮':intro?(window.winterMode?'双旦主题 · 点击左上方查看活动':aerial?'轻触地名，对照建筑位置':'点击建筑拉近 · 双指旋转缩放'):enter?'东北岸  /  亲子 · 酒店 · 乐园':park?(id==='wonder'?'九天玄鸟塔 · 时空光轮':p.type+'  ·  '+pad(parkIDs.indexOf(id)+1)+' / '+parkIDs.length):p.shore+'  /  '+p.headline;
+ const note=beachView?'沿湖大道 · 码头与沙滩':passage?'下广场 → 彩虹广场 → 时空光轮':intro?(window.winterMode?'12.12 — 01.03 · 双旦限定':aerial?'轻触地名，对照建筑位置':'点击建筑拉近 · 双指旋转缩放'):enter?'东北岸  /  亲子 · 酒店 · 乐园':park?(id==='wonder'?'九天玄鸟塔 · 时空光轮':p.type+'  ·  '+pad(parkIDs.indexOf(id)+1)+' / '+parkIDs.length):p.shore+'  /  '+p.headline;
  const action=beachView?'pier':passage?'viewgate':intro?'list':enter?'enter':'detail',cta=beachView?(beachView===1?'看东侧':'看西侧'):passage?'看光轮':intro?'看全部':enter?'进入园区':'看详情';
  tray.classList.toggle('longName',name.length>=10);tray.classList.toggle('directions',passage);
- tray.innerHTML=(passage?photo('pixel/inn/wheel-portal.webp','thumb real'):intro?photo(outside.resort.image,'thumb'):park?photo(pictureRoot(id)+p.image,'thumb real'):photo(p.image,'thumb'))+'<div class="placeTitle"><b>'+(id==='museum'?'澄江化石地<br>世界自然遗产博物馆':name)+'</b><small>'+note+'</small></div>'+btn(action,cta+ico('right',14),'gold');
+ tray.innerHTML=(passage?photo('pixel/inn/wheel-portal.webp','thumb real'):intro?(window.winterMode?'<span class="winterWheel" aria-hidden="true"></span>':photo(outside.resort.image,'thumb')):park?photo(pictureRoot(id)+p.image,'thumb real'):photo(p.image,'thumb'))+'<div class="placeTitle"><b>'+(id==='museum'?'澄江化石地<br>世界自然遗产博物馆':name)+'</b><small>'+note+'</small></div>'+btn(action,cta+ico('right',14),'gold');
  tray.dataset.default=action
 }
 let shot={},flight=null,time=0,last=0,frameId=0,topY,botY,restore,zoomed=false;
@@ -305,7 +340,8 @@ function frame(){
  const portrait=park&&shot.lens>.0025&&shot.tilt<19;
  const overlook=park&&shot.lens>.004&&!portrait;
  G.classList.toggle('street',portrait);
- G.classList.toggle('arrivalScene',portrait&&['baoli','dolphinHotel','ocean','happy','dolphins','wheel','wonder','farm','emerald','theatre'].includes(parkId));
+ G.classList.toggle('overview',park&&!zoomed&&!parking&&!passage&&!beachView);
+ G.classList.toggle('arrivalScene',portrait&&['museum','baoli','dolphinHotel','ocean','happy','dolphins','wheel','wonder','farm','emerald','theatre'].includes(parkId));
  if(portrait||overlook){
    const sky=$('#sky');
    const horizon=cy-Math.tan(shot.tilt*rad)*shot.s/shot.lens;
@@ -370,10 +406,10 @@ function aim(goal,smooth=true,ms=645){
  animate()
 }
 function layout(){
- H=G.clientHeight;W=allW=G.clientWidth;world.resize(W,H);skyline($('#sky'),W,$('#sky').clientHeight);
- topY=$('#head').getBoundingClientRect().bottom+min(43,H*.055);
+ H=G.clientHeight;W=allW=G.clientWidth;world.resize(W,H);winterFrame();skyline($('#sky'),W,$('#sky').clientHeight);
+ topY=badge.getBoundingClientRect().bottom+5;
  botY=$('#tools').getBoundingClientRect().top-6;
- if(H<490&&W>H){topY-=13;botY=$('#tray').getBoundingClientRect().top-5}
+ if(H<490&&W>H){botY=$('#tray').getBoundingClientRect().top-5}
  cy=(topY+botY)/2;
  const old=fit;fit=home().s;
  if(parking)return findLot(parking,false);
@@ -602,8 +638,9 @@ function renderPins(){
     ty=cy-min((botY-topY)*.43,W*({farm:.31,happy:.32,pets:.47,xiyuan:.32})[k]);tx=W/2;
   }
   if(sel&&(districtZoom||SURVEY.cameras[k]||['baoli','emerald','theatre'].includes(k))&&park&&zoomed&&!aerial){tx=W/2;ty=topY+(W<H?31:12)}
-  if(sel||two)ty=clamp(ty,topY+(two?10:0),botY-10);
-  if(!passage&&!sel&&abs(tx-u)>boxW*.52||ty<topY-12||ty>botY+3||v<topY-54||v>botY+38)continue;
+  if(sel||two)ty=clamp(ty,topY+(two?18:12),botY-10);
+  if(ty<topY+(two?17:10))continue;
+  if(!passage&&!sel&&abs(tx-u)>boxW*.52||ty<topY-12||ty>botY+3||!sel&&(v<topY-54||v>botY+38))continue;
   if(boxes.some(([a,b,w,tall])=>abs(a-tx)<(boxW+w)/2+3&&abs(b-ty)<(two||tall?33:25)))continue;
   boxes.push([tx,ty,boxW,two]);
   html.push('<button class="label '+(two?'museumName ':'')+(compact?'miniSign ':'')+(sel?'hot':'')+'" data-loc="'+k+'" style="transform:translate('+px(tx)+','+px(ty)+') translate(-50%,-50%)">'+(two?k==='gate'?'<span>仙湖奇迹<br>世界入口</span>':k==='dolphins'?'<span>海豚之家<br>奇趣海洋科普馆</span>':'<span>澄江化石地<br>世界自然遗产博物馆</span>':label)+'</button>')
@@ -735,7 +772,7 @@ function directory(){
 }
 function filter(){
  let q=$('.search').value.trim().toLowerCase(),tab=locTab||'全部';
- const more={gate:'时空光轮仙湖奇迹世界入口',dolphinHotel:'户外泳池海狮表演泡泡大战',baoli:'火烈鸟山茶花园足球场宝麗阁AQUA户外泳池水景庭院戏水滑梯',pets:'环尾狐猴犀鸟羊驼火烈鸟山谷',farm:'农场入口种植区植物园小型足球场羊群牧场草坪露营帐篷池畔望湖喷泉',xiyuan:'翡翠湾喜苑二期住宅寒武纪大道',stellar:'寒武纪大道',visitor:'寒武纪大道',happy:'秋千沙坑沙池',museum:'澄江博物馆化石博物馆'};
+ const more={gate:'时空光轮仙湖奇迹世界入口',dolphinHotel:'户外泳池海狮表演泡泡大战',baoli:'火烈鸟山茶花园足球场宝麗阁AQUA户外泳池水景庭院戏水滑梯',pets:'环尾狐猴犀鸟羊驼火烈鸟山谷',farm:'农场入口种植区植物园小型足球场羊群牧场草坪露营帐篷池畔望湖喷泉',xiyuan:'翡翠湾喜苑二期住宅寒武纪大道',stellar:'寒武纪大道',visitor:'寒武纪大道',happy:'秋千沙坑沙池',museum:'澄江博物馆化石博物馆游客中心4D影院室外停车场'};
  const group=park?{'游玩':'wheel wonder dolphins ocean happy pets farm theatre springs','酒店':'baoli dolphinHotel emerald stellar','配套':'plaza rainbow gate visitor museum xiyuan'}:{'东岸':'resort sakuravalley xiaowan sunmountain sbay sailing','西岸':'mingxing luchong jianshan redbeach','北岸':'moonbay museum guanglong','南岸':'starrytown gushan'};
  let ids=tab==='全部'?list():group[tab].split(' ');
  const lake=park&&tab==='全部'&&q&&'湖边湖畔漫游帆船滑翔伞直升机沿湖大道沙滩码头'.includes(q)?btn('lakewalk',ico('pin',20)+'湖畔漫游 · 沙滩与码头'+ico('right',14),'loc'):'';
@@ -906,6 +943,7 @@ D.addEventListener('click',async e=>{
      const zone=(SURVEY.cameras[parkId]||(parkId==='baoli'?BAY.views:[]))[districtZoom];
      if(zone)url.searchParams.set('view',zone.key);else url.searchParams.delete('view')
    }
+   url.searchParams.delete('winter');
    if(window.nightMode)url.searchParams.set('night','1');else url.searchParams.delete('night');
    history.replaceState(history.state,'',url)
   }catch{}
@@ -954,6 +992,9 @@ window.addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if
 try{if(history.state?.pixel)history.replaceState(null,'',location.href)}catch{historyOK=false}
 try{
  if(location.hash==='#resort'||['entry','through'].includes(new URLSearchParams(location.search).get('spot'))){if(historyOK)try{history.replaceState(null,'',location.pathname+location.search)}catch{historyOK=false}park=true;addHistory();music.mode('park')}
+ if(park&&new URLSearchParams(location.search).get('winter')==='1'){
+   beforeWinter=window.nightMode;winter=window.nightMode=window.winterMode=true
+ }
  initScene();
  const spot=new URLSearchParams(location.search).get('spot');
  if(!park&&lakeIDs.includes(spot)){chosen=spot;dock();focus(spot,false)}

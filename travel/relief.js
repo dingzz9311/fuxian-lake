@@ -5,7 +5,7 @@ window.COAST_LAYOUT={
  sailing:[549,527.25,.89,-73],luchong:[421,460,.87,25],jianshan:[427,430,.82,35],
  guanglong:[458,342,.78,8],moonbay:[572,362,.73,-34],sakuravalley:[589,393,.72,-77],
  xiaowan:[609,421,.86,-25],sbay:[598,472,.8,-44],sunmountain:[617,445,.9,-26],
- starrytown:[439,789,.87,0],museum:[614,332,.46,-23],gushan:[439,694,.56,0]
+ starrytown:[439,789,.87,0],museum:[600,327,.26,0],gushan:[439,694,.56,0]
 };
 window.SAIL_ROUTES=[[[463,421],[553,482]],[[482,555],[500,651]],[[445,735],[491,675]]];
 window.mountainMesh=T=>{

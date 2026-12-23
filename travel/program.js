@@ -85,13 +85,13 @@ window.WinterGuide=(()=>{
        group=heading;
        return divider+'<button class="session" data-do="session:'+spot+'" aria-label="'+[title,time,note,'查看地图'].join(' ')+'"><span><b>'+title+'</b>'+(note?'<small>'+note+'</small>':'')+'</span><time>'+time.replace(' / ','<br>')+'</time><i>›</i></button>'
      }).join('');
-     if(lines)out+='<section class="playbill"><header><div><small>'+site+(ticket?'　'+ticket:'')+'</small><h3>'+name+'</h3></div><button data-do="carAt:'+id+'">Ⓟ 停车</button></header>'+lines+'</section>'
+     if(lines)out+='<section class="playbill"><header><div><small>'+site+(ticket?'　'+ticket:'')+'</small><h3>'+name+'</h3></div><button aria-label="查看停车场" data-do="carAt:'+id+'">P</button></header>'+lines+'</section>'
    }
    const options=dates.map((d,i)=>'<option value="'+i+'" '+(date===i?'selected':'')+'>'+(d.getUTCMonth()+1)+'.'+d.getUTCDate()+' 周'+'日一二三四五六'[d.getUTCDay()]+'</option>').join('');
-   return '<button class="billArt '+key+'" data-do="poster:'+key+'" aria-label="查看'+names[key]+'海报"><img src="travel/program/'+key+'-small.webp" alt=""><span>看原图 ↗</span></button>'+
+   return '<button class="billArt '+key+'" data-do="poster:'+key+'" aria-label="查看'+names[key]+'海报"><b>'+names[key]+'</b><small>12.12　—　01.03</small><span>查看海报 ↗</span></button>'+
    '<div class="billNav">'+Object.entries(tabs).map(([k,t])=>'<button data-do="bill:'+k+'" aria-pressed="'+(k===key)+'">'+t+'</button>').join('')+
    '<select aria-label="按游玩日期筛选" id="billDate"><option value="-1">全部日期</option>'+options+'</select></div>'+
-   '<div class="billCaption"><b>'+names[key]+'</b>'+ (key==='park'?poster('weekend','周末场海报'):poster(key,'酒店海报'))+'</div>'+
+   '<div class="billCaption"><b>活动时间表</b>'+ (key==='park'?poster('weekend','周末场海报'):poster(key,'酒店海报'))+'</div>'+
    '<div class="hint">'+({park:'仙湖奇迹世界常规场在周六、日，跨年及元旦另有专场。',dolphin:'每周六、日开放双旦活动，美人鱼表演不定期举行。',baoli:'留意周末限定和单日场次。'})[key]+'点击活动可在地图上查看场地。</div>'+
    (out||'<div class="noShow">当天暂无已公布的活动。<button data-do="allDates">查看全部日期</button></div>')+
    '<div class="hint footnote">2026.12.12 – 2027.1.3　具体安排以现场为准</div>'

@@ -1,7 +1,9 @@
 (()=>{
 // The marker, parking close-up and scenery use the same survey point.
 // Hotel markers identify the property, not a surveyed garage ramp.
+const [mx,mz,ms]=SURVEY.plots.museum;
 const lots={
+ museum:[mx+112*ms,mz+11*ms,'博物馆室外停车场','游客中心后方，位置为示意，请按现场标识驶入。','museum','博物馆'],
  shared:[941,949,'三场馆共用车库','仙湖奇迹世界、彩虹广场、大剧院共用。下沉入口在大剧院东南侧，连接寒武纪大道。','gate rainbow theatre wheel wonder plaza','共用车库'],
  pets:[793,634,'萌宠乐园地面停车场','寒武纪大道靠萌宠乐园一侧的小型地面停车场。','pets happy','萌宠'],
  marine:[378,455,'海豚之家地面停车场','海豚之家与奇趣海洋科普馆前方的地面停车区。','dolphins ocean','海豚之家'],
@@ -61,7 +63,7 @@ function decor(K){
    cyl(tree,'#70412b',0,3,0,1,1,6,6);
    if(!wire)for(let j=0;j<3;j++){
     cyl(tree,j===1?'#12b884':jade,0,10+j*6,0,1,10-j*1.9,14,10);
-    cyl(tree,'#c5f6ec',0,12+j*6,0,.6,8.6-j*1.75,11,10)
+    cyl(tree,'#ecf8ff',0,12.5+j*6,0,.6,9.1-j*1.75,11.7,10)
    }
    const peak=29;
    for(let j=0;j<10;j++){
@@ -85,7 +87,7 @@ function decor(K){
      box(tree,gold,d*6,2.4,6,1,4.81,5.15)
    }
  }
- for(const args of [[675,892,36],[838,1048,30],[944,899,24],[470,477,28],[589,497,23],[657,672,26],[895,667,23],[767,549,21],[1012,709,23],[355,399,20],[583,846,23],[1055,358,21],[395,773,37],[575,770,31]])fir(...args);
+ for(const args of [[675,892,36],[838,1048,30],[944,899,24],[470,477,28],[589,497,23],[657,672,26],[895,667,23],[767,549,21],[1012,709,23],[355,399,20],[583,846,23],[1055,358,21],[395,773,37],[575,770,31],[1041,230,23],[1052,284,12],[940,275,20],[675,455,28],[777,845,23],[417,1045,22],[429,1048,14],[919,1025,28],[908,1027,18]])fir(...args);
  // Reflecting pool on the axis of Treasure Bay's diagonal courtyard.
  const [X,,Z]=BAY.views[1].at;
  const a=BAY.views[1].yaw*Math.PI/180;

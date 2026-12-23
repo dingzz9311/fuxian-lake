@@ -325,7 +325,7 @@ window.createAtlas=canvas=>{
  // This keeps the aircraft above rooftops without a second WebGL context.
  let horizon;
  function flyover(source,sky,h,t){
-   const stamp=sky._view+window.nightMode;
+   const stamp=sky._view+window.nightMode+window.winterMode;
    if(!horizon){
      const view=new T.OrthographicCamera(0,1,1,0,.1,1200),background=new T.Scene();
      const key=new T.DirectionalLight(0xfff5ce,1.8);
@@ -379,8 +379,8 @@ window.createAtlas=canvas=>{
      current.lit=night
    }
 
-   current.scene.fog?.color.set(night?(current.portrait?'#192342':'#434772'):current.portrait?'#abd9fb':'#9cd7ac');
-   if(current.key!=='aerial')current.background.set(night?'#172444':'#a8d899');
+   current.scene.fog?.color.set(festive?'#6593c0':night?(current.portrait?'#192342':'#434772'):current.portrait?'#abd9fb':'#9cd7ac');
+   if(current.key!=='aerial')current.background.set(festive?'#214975':night?'#172444':'#a8d899');
    if(current.wasGate&&!current.gateView)for(const o of current.traffic)o.visible=true;
    current.wasGate=current.gateView;
    for(let cb of current.steps)cb(t);

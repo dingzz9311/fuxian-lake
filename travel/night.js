@@ -2,6 +2,7 @@
 // materials, dynamic shadow passes or full-screen bloom buffers on mobile.
 window.Lanterns=(()=>{
  const holiday={value:0},time={value:0},dusk={value:0},T=THREE;
+ const terrainInk=new Set([0x369178,0x5dae67,0x77bd63,0x91ce6b,0xa8d76e,0xc8e573]);
  const glass=new Set([0x5598ac,0x286987,0x4384a4,0x30748a,0x14608a,0x175783,0x8bcada,0x005687,0x08518d,0x156a9e,0x1374a6]);
  const gold=new Set([0xfff4a9,0xffb442,0xffdb85,0xffd96a,0xf6ba74,0xffd679,0xf6b754,0xffc03c,0xffc057,0xffedbe,0xfeb33c]);
  // Pigments in the architectural builders. One tag per triangle survives
@@ -25,7 +26,7 @@ window.Lanterns=(()=>{
   gate:{1:'32789b',8:'fff6dd ffdfb1'},
   plaza:{5:'5e92e1 559bfc',8:'fff8e6 fff3d3 fff1ca ffdaac'},
   stellar:{1:'397999',2:'ffb633 ffdf88',5:'6ababf',8:'fff6d5'},
-  museum:{8:'e1d6bc eab890 fffef1',1:'375568 987d63 26465a',2:'e8caa9',5:'679bbc a8cecc 83cacd 397c9d',10:'397789 437fa9'}
+  museum:{8:'e1d6bc eab890',1:'375568 987d63 26465a 194260',2:'e8caa9 d89432',5:'679bbc a8cecc 83cacd 397c9d',10:'397789 437fa9'}
  };
  const palette={};
  for(const [id,groups] of Object.entries(accents)){
@@ -36,6 +37,8 @@ window.Lanterns=(()=>{
  function material(id,m,p){
    const c=m.material.color.getHex();
    if(p.name==='prism')return 3;
+   if(id==='garden'&&terrainInk.has(c))return 11;
+   if(id==='museum'&&c===0x556374)return 11;
    const kind=palette[id]?.get(c);
    if(kind)return kind;
    if(id==='plaza'&&c!==0xeec69e&&c!==0xc48564&&c!==0xd19c77&&c!==0xf7c99a)return 7;
@@ -85,7 +88,13 @@ window.Lanterns=(()=>{
    vec3 base=vec3(.005,.012,.05)+outgoingLight*vec3(.055,.127,.265);
    base+=path*vec3(.18,.068,.031);
    ${park?'base+=texture2D(illumination,uv).rgb*vec3(.195,.14,.21);':''}
-   base+=winter*vec3(.051,.004,.057)*(.3+path);
+   if(winter>.5){
+     float driftSnow=.6*col.g+.2*col.r+.043*clouds;
+     vec3 bank=vec3(.009,.031,.10)+vec3(.10,.23,.46)*driftSnow;
+     bank*=mix(vec3(.46,.57,.76),vec3(1.),getShadowMask());
+     base=mix(bank,vec3(.42,.24,.141),path*.85);
+     ${park?'base+=texture2D(illumination,uv).rgb*vec3(.33,.20,.12);':''}
+   }
    float lake=smoothstep(.055,.23,col.b-col.r)*${park?'(1.-smoothstep(.24,.28,uv.y))':'1.'};
    if(lake>.001){
      float drift=sin(q.y*.95+t*.4+sin(q.x*.72+t*.3))+.76*cos(q.y*.65-t*.33+sin(q.x*1.26));
@@ -95,6 +104,7 @@ window.Lanterns=(()=>{
      vec3 still=vec3(.003,.014,.067)+vec3(.007,.106,.21)*col.g;
      still+=vec3(.013,.054,.108)*shimmer*(.42+.58*band*band);
      ${park?'still+=vec3(.42,.215,.084)*shimmer*smoothstep(.48,1.,band)*smoothstep(.125,.226,uv.y);':''}
+     if(winter>.5)still+=vec3(.08,.135,.23)*shimmer*exp(-.04*abs(q.x-175.));
      base=mix(base,still,lake);
    }
    outgoingLight=mix(outgoingLight,base,dusk);
@@ -103,7 +113,7 @@ window.Lanterns=(()=>{
  if(dusk>.01){
    vec3 base=outgoingLight*vec3(.204,.247,.47)+vec3(.008,.012,.05);
    float k=vKind;
-   if(k>.5){
+   if(k>.5&&k<10.5){
     float a=summerTime;
     if(k<1.5)base=vec3(1.4,.65,.184)*(.82+.17*sin(floor(vLocal.y*.54)*8.7+floor(vLocal.x*.21)));
     else if(k<2.5)base=vec3(1.55,.779,.246);
@@ -122,9 +132,22 @@ window.Lanterns=(()=>{
     else base=vec3(.008,.32,.32)+vec3(.007,.086,.095)*cos(vLocal.z*1.7+a);
    }
    if(winter>.5){
-     if(k>.5&&k<2.5)base=mix(base,vec3(1.55,.16,.28),.54+.37*cos(vLocal.y*.32+vLocal.x*.09+summerTime));
-     if(k>2.5&&k<4.5)base=mix(base,vec3(1.55,.19,.57),.38);
-     if(k<.5)base+=vec3(.026,.002,.028);
+     float up=abs(dot(normal,viewMatrix[1].xyz));
+     float snow=smoothstep(.40,.91,up);
+     vec3 frost=mix(vec3(.23,.41,.69),vec3(.81,.913,1.05),direct);
+     if(k>10.5){
+       base=mix(vec3(.035,.09,.18),vec3(.12,.235,.395),direct*.68);
+     }else if(k<.5){
+       vec3 blue=vec3(.013,.046,.123)+outgoingLight*vec3(.186,.25,.49);
+       float cover=diffuseColor.r<.13&&diffuseColor.g>diffuseColor.r*1.3?.57:.82;
+       base=mix(blue,frost,snow*cover);
+     }else if(k<2.5){
+       base=mix(base,vec3(1.58,.72,.205),.22+.16*cos(vLocal.x*.17+summerTime*.55));
+     }else if(k<4.5){
+       float arc=atan(vLocal.y,vLocal.x+.0001)*5.+summerTime*.65;
+       base=mix(vec3(.30,.79,1.48),vec3(1.6,.91,.44),smoothstep(-.6,.86,sin(arc)));
+     }else if(k>6.5&&k<8.5)base=mix(base,frost,.84*snow);
+     else if(k<5.5)base=mix(base,vec3(.12,.52,.99),.47);
    }
    outgoingLight=mix(outgoingLight,base,dusk);
  }`;
@@ -299,6 +322,15 @@ window.Lanterns=(()=>{
      for(let j=0;j<22;j++){
        const a=j*Math.PI/11;put(17.4*Math.cos(a),1.86,7.5*Math.sin(a),6.3,a+3)
      }
+   });
+   halos(models.museum,put=>{
+     for(let i=0;i<12;i++){
+       const a=i*Math.PI/6;
+       put(126+4.2*Math.cos(a),11,72+4.2*Math.sin(a),4);
+       put(58+9*Math.cos(a),3.6,7.6*Math.sin(a),3.7);
+     }
+     for(let x=96;x<=128;x+=8)put(x,1,6,5);
+     for(let x=-8;x<=8;x+=4)put(x,4.8,18.5-.17*x,5)
    });
    halos(models.pets,put=>{
      for(let i=0;i<=18;i++){

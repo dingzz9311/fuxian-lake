@@ -62,21 +62,28 @@
    const c=can.getContext('2d'),W=125*w/h;
    c.scale(can.width/W,can.height/125);
    if(window.nightMode){
-     const seed=random(586);
-     c.fillStyle=gradient(c,0,0,0,90,'#091636','#182657','#43386f','#a15278','#ffac75');c.fillRect(0,0,W,125);
-     haze(c,W*.66,82,57,'#ff994986');
+     const seed=random(586),winter=window.winterMode;
+     c.fillStyle=winter?gradient(c,0,0,0,100,'#041a3d','#0c3463','#3166a1','#81b3dc','#e3edf8'):gradient(c,0,0,0,90,'#091636','#182657','#43386f','#a15278','#ffac75');c.fillRect(0,0,W,125);
+     haze(c,W*.66,82,57,winter?'#dbf4ff69':'#ff994986');
      for(let j=0;j<W*.42;j++){
        let x=W*seed(),y=seed()*64;
        wash(c,j%3?'#fffbe5af':'#a1cfffff',x,y,.25+seed()*.44,.47);
        if(!(j%18)){wash(c,'#ffdeb7',x,y,.24,2);wash(c,'#fff3bb',x,y,1.6,.27)}
      }
-     const mx=W*.58,my=38;
-     haze(c,mx,my,22,'#ffd7a13b');
+     const mx=W*(winter?.52:.58),my=winter?54:38;
+     haze(c,mx,my,winter?38:22,winter?'#e3f4ff99':'#ffd7a13b');
      c.beginPath();c.arc(mx,my,6,-.28,4.41);c.bezierCurveTo(mx-3,my+1,mx+3,my+3,mx+5.83,my-1.66);c.fillStyle='#fff6cb';c.fill();
+     if(winter){
+       mountains(c,W,79,14,5,['#a9cbe9','#deeffd','#dbedffad','#7598c463']);
+       mountains(c,W,88,16,3,['#4776a7','#abccee','#e3f1ff7a','#274e8556']);
+       mountains(c,W,101,18,2,['#224978','#5985b0','#c6e6ff88','#203e6556']);
+       mountains(c,W,114,15,4,['#102e54','#325886','#95bcee55','#0d2d5155']);
+     }else{
      mountains(c,W,79,13,5,['#6a5688','#995875','#e9947e66','#4f427c44']);
      mountains(c,W,89,13,3,['#40396e','#61507a','#846da34f','#26265956']);
      mountains(c,W,99,16,2,['#20284f','#263762','#6576a03d','#1a21453d']);
      mountains(c,W,109,12,4,['#112344','#1f3453','#46487c44','#0c1b3d4d']);
+     }
      c.globalCompositeOperation='destination-in';c.fillStyle=gradient(c,0,91,0,125,'#000','#000b','#0000');c.fillRect(0,0,W,125);
      return
    }

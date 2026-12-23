@@ -777,7 +777,139 @@ window.buildHotel=function buildHotel(id,K){
   }
   for(let [r,h,c] of [[20,.1,'#f5cca1'],[19,.24,W],[11,.37,leaf],[6,.56,'#487996'],[5,.78,aqua]])cyl(g,c,3,h,29,r,r,.17,32).scale.z=.52;
   for(let i=0;i<8;i++)bush(-12+4*i,34+3*sin(i*.41),1.24,i%3?green:coral);
-  for(let [r,y,c] of [[9,2.53,glass],[10,5.12,W],[9.24,5.4,foam]])cyl(g,c,46,y,-12,r,r,y<3?5:.43,28).scale.z=.86;
+  // The rear crescent follows the slope behind the main roof.
+  const rear=curve([[-48,18,9],[-45,-6,11],[-32,-22,13],[-16,-31,14],[1,-36,12]],36);
+  function ribbon(line,width,height,color,skirt){
+    const rail=line.map(([x,h,z],i)=>{
+      const a=line[Math.max(0,i-1)],b=line[Math.min(i+1,line.length-1)];
+      const u=b[0]-a[0],v=b[2]-a[2],s=width*.5/hypot(u,v);
+      return [-1,1].map(d=>[x+d*v*s,h+height,z-d*u*s])
+    });
+    for(let i=1;i<rail.length;i++){
+      const [a,b]=rail[i-1],[c,d]=rail[i];
+      panel(color,a,b,d,c);
+      if(skirt)for(const [u,v] of [[a,c],[b,d]]){
+        panel(skirt,u,v,flat(v,0),flat(u,0));
+        beam(g,stone,...u,...v,.18,4)
+      }
+    }
+  }
+  ribbon(rear,8.5,0,'#c1b6ab','#bd9283');
+  for(let j=0;j<24;j++){
+    const a=j*PI/12;
+    beam(g,'#284666',0,7.76,-5,9.2*cos(a),7.76,-5+7*sin(a),.047,4)
+  }
+  // One continuous access loop. The shorter striped walkway links the three doors.
+  function way(points,w,y,paint,border){
+    const line=curve(points.map(([x,z])=>[x,z,y]),54);
+    ribbon(line,w+.66,0,border);ribbon(line,w,.045,paint);return line
+  }
+  const asphalt='#556374',walk='#be563e';
+  way([[126,73],[105,65],[82,49],[43,38],[26,30],[12,26],[-29,30],[-43,19],[-41,-6],[-15,-29],[15,-34],[37,-19],[47,5],[44,22],[26,30]],6,.14,asphalt,W);
+  way([[126,75],[145,67],[151,48],[145,27],[132,17],[98,17],[91,12],[98,4],[110,4],[119,12],[120,17]],6.2,.16,asphalt,W);
+  const strip=way([[18,26],[46,24],[67,22],[85,26],[106,43]],11,.31,walk,'#efc6a2');
+  ribbon(strip,2.3,.10,'#266565');
+  way([[56,23],[58,17],[57,7]],4,.43,'#7cacae',W);
+  for(const [x,z,r,d,h,c] of [[126,72,16,11,.35,asphalt],[126,72,10,7,.52,W],[126,72,9.5,6.5,.67,green],[126,72,6,4.9,.81,'#cc8361'],[119,45,30,20,.24,'#e2dad0'],[58,0,14,12,.25,'#acd1ca']]){
+    cyl(g,c,x,h,z,r,r,.17,40).scale.z=d/r
+  }
+  // A single white ovoid cinema, recessed glazed lobby and inclined roof.
+  function skin(profile,colors,pt,n=48){
+    for(let j=1;j<profile.length;j++){
+      const p=(i,k)=>pt(i*2*PI/n,...profile[k]);
+      for(let i=0;i<n;i++)panel(colors[j-1],p(i,j-1),p(i+1,j-1),p(i+1,j),p(i,j))
+    }
+  }
+  const egg=(a,r,h,t=0)=>[58+12*r*cos(a),h+r*t*cos(a),9.6*r*sin(a)*(1+.12*cos(a))];
+  skin([[.74,0],[.74,3.4],[.88,3.7],[1,8.1,.6],[.97,10.4,1],[.86,11.5,1.4],[.78,11.5,1.4],[.74,11.3,1.4],[.001,11.3,1.4]],
+   ['#194260',gold,'#f1f6fb',W,'#fffdf4',W,'#aecad8','#e6f4fe'],egg);
+  for(let i=0;i<28;i++){
+    let a=i*PI/14;beam(g,'#cfe7f2',...egg(a,.75,.3),...egg(a,.75,3.48),.10,4)
+  }
+  beam(g,'#a4b6cb',...egg(0,.74,11.35,1.4),...egg(PI,.74,11.35,1.4),.14);
+  box(g,'#e8caa9',58,3.47,8.1,9,.32,4);
+  for(let j=0;j<3;j++)box(g,W,58,.8-j*.11,8.5+j*.72,8+j,.21,1);
+  // Visitor centre. Continuous curved piers, layered facade, almond glazing.
+  const shell=(a,r,h)=>[120+24*r*cos(a),h,44+13.5*r*sin(a)*(1-.1*cos(3*a))];
+  const band=(a,k)=>{
+    let wave=1.01*sin(4*a+.8)+.66*cos(7*a);
+    return shell(a,[.89,1,1,1,1,1,1,1,.986][k],[4,4.35+wave,4.53+wave,5.71+wave*.96,6+wave*.96,7.32+wave,7.54+wave,15.48,15.76][k])
+  };
+  const coat=['#ba947c',W,'#dc9c96',W,'#e5c8af',W,'#fff8eb',gold];
+  for(let i=0;i<108;i++){
+    const a=i*PI/54,b=(i+1)*PI/54;
+    coat.forEach((c,j)=>panel(c,band(a,j),band(b,j),band(b,j+1),band(a,j+1)));
+    panel('#f9f6ea',band(a,8),band(b,8),shell(b,.001,15.76),shell(a,.001,15.76))
+  }
+  skin([[.79,.2],[.79,4.35]],['#194260'],shell);
+  for(let j=0;j<12;j++){
+    const [x,,z]=shell((j+.5)*PI/6,.86,0);
+    cyl(g,'#e7c396',x,2.2,z,2.98,1.54,4.42,10)
+  }
+  function eye(a,h,w,d,slope){
+    const point=(n,side)=>{
+      const u=n/14;
+      return shell(a+w*(2*u-1),1.006,h+d*side*sin(u*PI)+slope*(u-.5))
+    };
+    for(let n=0;n<14;n++){
+      const p=point(n,1),q=point(n+1,1);
+      panel('#183953',p,q,point(n+1,-1),point(n,-1));
+      if(w>.22)beam(g,'#397c9d',...p,...point(n,-1),.042,4)
+    }
+  }
+  for(let j=0;j<2;j++){
+    let a=j*PI;
+    for(const [x,h,w,d,l] of [[.34,12.3,.18,.95,-.5],[.72,12.6,.14,.8,.63],[1.07,12.1,.16,1.14,-1.37],[1.37,12.43,.05,.28,.28],[1.6,12,.09,.44,0],[1.78,12.2,.04,.26,-.23],[2.15,12.55,.14,1.03,.2],[2.53,12,.13,.9,-.4],[2.9,12.4,.16,1.06,.2],[.52,8.9,.18,.97,-1],[.95,8.67,.107,.54,.55],[1.57,9.2,.28,1.42,0],[2.35,9.19,.16,.69,-.65],[2.83,8.6,.175,.71,.4]])eye(a+x,h,w,d,l)
+  }
+  // Recessed oval roof lantern and a row of folded blue roof bays at the back.
+  for(const [r,h,c] of [[8.8,15.87,'#d1dcde'],[8.1,16,'#397c9d']])cyl(g,c,121,h,44,r,r,.22,36).scale.z=.78;
+  for(let i=-5;i<=5;i++)box(g,'#b9dae5',121+i*1.4,16.16,44,.12,.08,12.43*Math.sqrt(1-i*i*.03));
+  for(let i=0;i<4;i++){
+    const x=101+6*i,z=32+(i-2)**2*.97;
+    box(g,'#e1d6bc',x,4.8,z,6,9,10);
+    for(let j=0;j<4;j++){
+      const corn=n=>[x+(n===0||n===3?-3:3),9.3,z+(n<2?-5:5)];
+      panel(j%2?'#407abf':'#25559c',corn(j),corn((j+1)%4),[x,12.1,z])
+    }
+  }
+  // Bronze flower in the drop-off island.
+  const bronze='#d89432';
+  cyl(g,bronze,126,5,72,.67,1.2,8.4,14);
+  for(let j=0;j<16;j++){
+    const a=j*PI/8,petal=(r,h,da=0)=>[126+cos(a+da)*r,h,72+sin(a+da)*r];
+    beam(g,bronze,...petal(.53,6),...petal(2.3,10),.21,5);
+    const h=11+sin(j*2);
+    panel(j%2?amber:bronze,petal(1.6,9),petal(3.8,h,-.22),petal(5.6,h+1),petal(3.8,h,.22));
+    beam(g,honey,...petal(2,9.7),...petal(4.9,h+.75),.13,4)
+  }
+  box(g,asphalt,112,.32,11,34,.22,10);
+  for(let j=0;j<=10;j++){
+    const x=96+j*3.2;
+    box(g,W,x,.47,10,.145,.06,6.6);
+    if(![0,2,3,7,9].includes(j))continue;
+    const car=group(g,x+1.58,.49,10);
+    box(car,j===3?coral:W,0,.67,0,2.3,1,4.73);
+    box(car,dark,0,1.43,0,2.16,.58,3.21);
+    box(car,j===3?coral:W,0,1.77,0,2.05,.21,2.63)
+  }
+  for(let i=0;i<20;i++){
+    cypress(-52+i*7,-46-5*sin(i*.44),7+3*cos(i*.72));
+    if(i<12)bush(49+i*4,32+Math.max(0,i-6)*1.2,1.55,i%3?green:leaf)
+  }
+  // A continuous belt of woodland around the rear and outer boundaries.
+  for(let i=0;i<103;i++){
+    let x=-59+(i*17.72)%207,z=-55+6*sin(i*1.81)+4*cos(i*.72);
+    if(i>72)z+=x<0?8:16;
+    if(x>53)z+=13;
+    if(i>85){x=-59+3*cos(i);z=-40+(i-86)*5}
+    const h=7+3.1*sin(i*9.83)+i%4;
+    cyl(g,wood,x,h*.35,z,.36,.51,h*.64,5);
+    const crown=mesh(g,[green,'#298363','#387a56','#56aa60'][i%4],new T.IcosahedronGeometry(1,0),x,h*.82,z);
+    crown.scale.set(h*.45,h*.52,h*.48);crown.rotation.y=i
+  }
+  for(const [x,z] of [[77,6],[80,13],[73,12],[96,34],[92,45],[97,54],[145,15],[143,13],[108,60],[136,59],[26,18],[32,16],[18,38],[-19,38],[-24,36]]){
+    cypress(x,z,8);bush(x+2,z,1.4)
+  }
   break;
  }
  }
