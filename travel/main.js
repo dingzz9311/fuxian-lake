@@ -134,17 +134,17 @@ function setWinter(enable){
  if(enable&&!winter)beforeWinter=window.nightMode;
  if(!enable)window.nightMode=beforeWinter;
  winter=enable;
- if(historyOK)try{
-   const url=new URL(location.href);
-   if(enable)url.searchParams.set('winter','1');else url.searchParams.delete('winter');
-   history.replaceState(history.state,'',url)
- }catch{}
  if(enable){
   if(!park)enter();
   if(aerial){aerial=false;initScene();reset(false)}
   if(parking){parking='';reset(false)}
   window.nightMode=true
  }
+ if(historyOK)try{
+   const url=new URL(location.href);
+   if(enable)url.searchParams.set('winter','1');else url.searchParams.delete('winter');
+   history.replaceState(history.state,'',url)
+ }catch{}
  lighting();extras();dock();
  const sky=$('#sky');sky._view='';skyline(sky,W,sky.clientHeight);
  frame();world.paint(time);animate()
@@ -897,7 +897,7 @@ D.addEventListener('click',async e=>{
  case 'poster':poster(v);break;
  case 'posterBack':program(programTab,lastScroll);break;
  case 'enlarge':el.classList.toggle('magnify');break;
- case 'winterOff':setWinter(false);goBack();break;
+ case 'winterOff':goBack(()=>setWinter(false));break;
  case 'session':goBack(()=>{
    if(!park)enter();
    const [id,index]=v.split('.');
