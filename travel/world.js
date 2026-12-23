@@ -101,7 +101,7 @@ function bake(root){
   geo.setAttribute('normal',new T.BufferAttribute(packed,3,true));
   const o=new T.Mesh(geo,enamel);o.receiveShadow=true;
   // Only static objects belong in the cached directional shadow map.
-  o.castShadow=p===root;p.add(o)
+  o.castShadow=p===root&&root.name!=='winter';p.add(o)
  }
  function prune(o){for(const child of [...o.children])if(child.isGroup){prune(child);if(!child.children.length&&!['portal','right-wing','site-frame','sculpture'].includes(child.name))child.removeFromParent()}}
  prune(root)
@@ -362,6 +362,14 @@ window.createAtlas=canvas=>{
  function paint(t){
    clock.value=t;
    const night=window.nightMode&&current.key!=='aerial';
+   const festive=night&&current.key==='park'&&window.winterMode;
+   Lanterns.holiday.value=festive?1:0;
+   if(festive&&!current.firs){
+     const tree=new T.Group();tree.name='winter';
+     const glow=WinterScene.decor(kit(tree,[]));bake(tree);glow(tree);
+     current.scene.add(tree);current.firs=tree
+   }
+   if(current.firs)current.firs.visible=!!festive;
    Lanterns.dusk.value=night?1:0;
    if(night&&!current.lanterns){Lanterns.light(current.models);current.lanterns=[];
      current.scene.traverse(o=>{if(o.isPoints||o.userData.afterDark)current.lanterns.push(o)})

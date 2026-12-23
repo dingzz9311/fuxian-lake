@@ -1,7 +1,7 @@
 // The lantern palette is assigned once while combining meshes. No per-window
 // materials, dynamic shadow passes or full-screen bloom buffers on mobile.
 window.Lanterns=(()=>{
- const time={value:0},dusk={value:0},T=THREE;
+ const holiday={value:0},time={value:0},dusk={value:0},T=THREE;
  const glass=new Set([0x5598ac,0x286987,0x4384a4,0x30748a,0x14608a,0x175783,0x8bcada,0x005687,0x08518d,0x156a9e,0x1374a6]);
  const gold=new Set([0xfff4a9,0xffb442,0xffdb85,0xffd96a,0xf6ba74,0xffd679,0xf6b754,0xffc03c,0xffc057,0xffedbe,0xfeb33c]);
  // Pigments in the architectural builders. One tag per triangle survives
@@ -85,6 +85,7 @@ window.Lanterns=(()=>{
    vec3 base=vec3(.005,.012,.05)+outgoingLight*vec3(.055,.127,.265);
    base+=path*vec3(.18,.068,.031);
    ${park?'base+=texture2D(illumination,uv).rgb*vec3(.195,.14,.21);':''}
+   base+=winter*vec3(.051,.004,.057)*(.3+path);
    float lake=smoothstep(.055,.23,col.b-col.r)*${park?'(1.-smoothstep(.24,.28,uv.y))':'1.'};
    if(lake>.001){
      float drift=sin(q.y*.95+t*.4+sin(q.x*.72+t*.3))+.76*cos(q.y*.65-t*.33+sin(q.x*1.26));
@@ -120,6 +121,11 @@ window.Lanterns=(()=>{
     else if(k<9.5)base=vec3(.19,.28,.51)+vec3(.68,.23,.041)*step(.46,fract(vLocal.x*.16+floor(vLocal.y*.22)*.318));
     else base=vec3(.008,.32,.32)+vec3(.007,.086,.095)*cos(vLocal.z*1.7+a);
    }
+   if(winter>.5){
+     if(k>.5&&k<2.5)base=mix(base,vec3(1.55,.16,.28),.54+.37*cos(vLocal.y*.32+vLocal.x*.09+summerTime));
+     if(k>2.5&&k<4.5)base=mix(base,vec3(1.55,.19,.57),.38);
+     if(k<.5)base+=vec3(.026,.002,.028);
+   }
    outgoingLight=mix(outgoingLight,base,dusk);
  }`;
  function install(shader,map,park){
@@ -127,8 +133,8 @@ window.Lanterns=(()=>{
      shader.uniforms.illumination={value:lightMap()};
      shader.fragmentShader='uniform sampler2D illumination;\n'+shader.fragmentShader
    }
-   shader.uniforms.dusk=dusk;shader.uniforms.summerTime=time;
-   shader.fragmentShader='uniform float dusk;\n'+shader.fragmentShader;
+   shader.uniforms.winter=holiday;shader.uniforms.dusk=dusk;shader.uniforms.summerTime=time;
+   shader.fragmentShader='uniform float winter; uniform float dusk;\n'+shader.fragmentShader;
    if(!map){
     const vars='varying float vKind; varying vec3 vLocal;\n';
     shader.vertexShader=vars+'attribute float kind;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKind=kind;vLocal=position;');
@@ -341,7 +347,7 @@ window.Lanterns=(()=>{
      for(const [x,z] of PARK_WAY.lights)put(x,.19,z,15)
    })
  }
- return {time,dusk,material,terrain,buildings,install,light}
+ return {holiday,halos,time,dusk,material,terrain,buildings,install,light}
 })();
 // Seeded shells: air resistance, gravity and ember decay. All particles
 // are sampled from the show clock, never integrated on the gesture path.

@@ -8,7 +8,7 @@ const one=a=>a[floor(r(a.length))];
 // Same north-up diagram for the paths, intersection nodes, car tracks and piers.
 // All curves that share a junction terminate there (no smoothed-over junctions).
 const docks=[302,870],surf=x=>1245+15*sin(x*.008-2.3)+7*cos(x*.021-.8)+4*sin(x*.041)-max(0,x-1100)*.11;
-const east=[912,1146],west=[686,1190],bridge=[110,572],fork=[342,809],entrance=[643,855],back=[650,785],junction=[935,466],summit=[541,292],bend=[782,676],ridge=[638,313],hotelJ=[483,451];
+const east=[912,1146],west=[686,1190],bridge=[110,572],fork=[342,809],entrance=[643,855],back=[650,785],junction=[935,466],summit=[541,292],bend=[782,676],ridge=[638,313],hotelJ=[471,451];
 const shoreA=[[-248,822],[12,1067],[218,1146],[386,1163],[550,1185],west],
  shoreB=[west,[790,1180],[858,1156],east],shoreC=[east,[996,1134],[1102,1160],[1273,1149],[1470,1062],[1730,1043],[1890,962]];
 const museum=[junction,[922,419],[929,365],[957,317],[979,300]],
@@ -16,19 +16,20 @@ const museum=[junction,[922,419],[929,365],[957,317],[979,300]],
  hills=[junction,[876,425],[806,435],[748,413],[696,379],[656,322],ridge],
  // Approach loops behind the dolphin hall to meet the hotel road. No spur north.
  dolphin=[bridge,[235,477],[306,432],[301,356],[342,305],[413,246],[474,256],summit],
- hotel=[summit,[521,353],[497,420],hotelJ],
- turnIn=[hotelJ,[424,483],[409,514],[410,583],[421,604],[436,593],[435,518],hotelJ],
- ridgeDrive=[hotelJ,[535,432],[577,404],[604,344],ridge],
+ hotel=[summit,[521,353],[493,408],hotelJ],
+ turnIn=[hotelJ,[424,479],[400,524],[401,600],[412,608],[421,593],[436,504],[473,460],[510,439]],
+ ridgeDrive=[hotelJ,[510,439],[564,429],[604,344],ridge],
  approach=[[-248,799],[-80,696],bridge],
  gateway=[bridge,[176,626],[283,625],[332,652],[330,751],fork],
- alongShip=[fork,[453,805],[572,810],[604,816],[650,816],back],
+ alongShip=[fork,[453,805],[552,808],[595,818],entrance],
  baoliWest=[fork,[337,876],[345,942],[386,989],[474,1040],[546,1042],[584,1045]],
  baoliEast=[[584,1045],[623,1000],[652,955],[680,927]],
  baoliSouth=[[584,1045],[643,1057],[695,1144],[758,1157],[821,1131],[847,1106],[903,1083],[936,1050],lane(cambrian).samples.reduce((a,b)=>abs(b[1]-1036)<abs(a[1]-1036)?b:a).slice(0,2)],
- baoliGate=[[602,815],[613,832],entrance,[660,855],[687,829]],
+ baoliGate=[entrance,[666,851],[688,831]],
  estate=[entrance,[619,874],[579,882]],
  visitor=[[888,496],[911,494],[941,522]];
-const road=[shoreA,shoreB,shoreC,cambrian,museum,hills,dolphin,hotel,approach,gateway,alongShip,baoliWest,baoliEast,baoliSouth,baoliGate,estate,visitor,turnIn,ridgeDrive];
+const road=[shoreA,shoreB,shoreC,cambrian,museum,hills,dolphin,hotel,approach,gateway,alongShip,baoliWest,baoliEast,baoliSouth,baoliGate,estate,visitor,turnIn,ridgeDrive,
+ [[956,949],[981,949],[990,951]],[[796,642],[806,660]],[[345,447],[316,442],[292,435]]];
 // Join only through segments, leaving the farm and residences pedestrian only.
 const [farmX,farmZ]=window.SURVEY.plots.farm;
 const farmAccess=[[farmX-113,farmZ-57],[976,671],[934,652],lane(cambrian).samples.reduce((a,b)=>hypot(b[0]-902,b[1]-622)<hypot(a[0]-902,a[1]-622)?b:a).slice(0,2)];
@@ -218,6 +219,7 @@ window.buildGrounds=function(K){
  }
  const paths=road.concat(walks);
  function taken(x,z){
+  if(Object.values(WinterScene.lots).some(([u,v])=>hypot(x-u,z-v)<43))return true;
   if(pads.some(([a,b,w,d])=>abs(x-a)<w&&abs(z-b)<d))return true;
   if((x<665&&x>323&&z>610&&z<799)||(x>610&&x<949&&z>805&&z<1158)||(x>1160&&z<390)||(x>250&&x<615&&z>150&&z<245))return true;
   for(let [n,path] of paths.entries())for(let j=1;j<path.length;j++){
@@ -234,7 +236,7 @@ window.buildGrounds=function(K){
    else if(r()<.5)rock(one(greens),x,1,z,5,3,5)
  }
  window.buildSeaside(K,g,surf);
- for(const [x,z] of [[381,417],[474,421],[466,559],[610,573],[606,536],[408,839],[609,945],[952,983],[935,955],[892,539],[890,566],[907,553],[630,595],[762,668],[794,642],[788,594],[947,617],[715,864],[943,865],[954,805],[929,797],[966,705],[651,1017],[658,986],[712,1120],[704,1073],[652,1110],[899,1117],[921,1109],[977,461],[997,473],[1017,465],[948,387],[960,355],[137,609],[175,648],[305,649],[373,622],[781,490],[792,493],[815,572],[960,784],[958,755]])tree(x,z,r(15,22),1);
+ for(const [x,z] of [[363,420],[474,421],[466,559],[610,573],[606,536],[408,839],[609,945],[952,983],[924,961],[892,539],[890,566],[907,553],[630,595],[762,668],[759,633],[788,594],[947,617],[715,864],[943,865],[954,805],[929,797],[966,705],[651,1017],[658,986],[712,1120],[704,1073],[652,1110],[899,1117],[921,1109],[977,461],[997,473],[1017,465],[948,387],[960,355],[137,609],[175,648],[305,649],[373,622],[781,490],[792,493],[815,572],[960,784],[958,755]])tree(x,z,r(15,22),1);
  for(let i=0;i<43;i++){
   let x=r(323,1080),z=r(310,1030);if(taken(x,z))continue;
   const s=one(['#ff8256','#fa7869','#ffdc48','#fff6c4','#ef86ab']);
@@ -300,6 +302,7 @@ window.buildGrounds=function(K){
    }
    return car
  }
+ WinterScene.parking(K,g,makeCar);
  // Vehicles use exactly the same curves as the road paint. At a junction
  // sample the tangent across both segments to round the steering transition.
  function carOn(route,sign,start,tint,offset,k,closed=true){
