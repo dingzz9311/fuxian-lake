@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#48b4ef">
+<meta name="description" content="从寒武纪超级度假村出发，在立体地图上漫游抚仙湖，发现湖畔的十五处风景。">
+<title>抚仙湖漫游记 · 寒武纪超级度假村</title>
+<link rel="icon" href="travel/snowglass.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="travel/style.css?v=21.0">
+<script defer src="data.js?v=21.0"></script><script defer src="photos.js"></script>
+<script defer src="pixel/atlas.js"></script>
+<script defer src="pixel/resort.js"></script><script defer src="pixel/extra.js"></script>
+<script defer src="pixel/music.js"></script><script defer src="travel/three.min.js"></script>
+<script defer src="travel/survey.js?v=21.0"></script>
+<script defer src="travel/life.js?v=21.0"></script>
+<script defer src="travel/aquaplay.js?v=21.0"></script>
+<script defer src="travel/baycourt.js?v=21.0"></script>
+<script defer src="travel/hotels.js?v=21.0"></script>
+<script defer src="travel/entrances.js?v=21.0"></script>
+<script defer src="travel/street.js?v=21.0"></script>
+<script defer src="travel/stellar.js?v=21.0"></script>
+<script defer src="travel/ship.js?v=21.0"></script>
+<script defer src="travel/venues.js?v=21.0"></script>
+<script defer src="travel/coast.js?v=21.0"></script>
+<script defer src="travel/districts.js?v=21.0"></script><script defer src="travel/seaside.js?v=21.0"></script>
+<link rel="stylesheet" href="travel/holiday.css?v=21.0">
+<script defer src="travel/program.js?v=21.0"></script>
+<script defer src="travel/holiday.js?v=21.0"></script>
+<script defer src="travel/grounds.js?v=21.0"></script>
+<script defer src="travel/relief.js?v=21.0"></script>
+<script defer src="travel/elevation.js?v=21.0"></script>
+<script defer src="travel/night.js?v=21.0"></script>
+<script defer src="travel/world.js?v=21.0"></script>
+<link rel="stylesheet" href="travel/visitor.css?v=21.0">
+<script defer src="travel/main.js?v=21.0"></script></head>
+<body>
+<main id="game">
+<div id="surface" role="region" aria-label="环湖地图，拖动查看，双指缩放">
+<div id="camera"><div id="ground"></div><div id="pins"></div></div>
+</div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="festival" aria-hidden="true" hidden></canvas>
+<header id="head">
+<div id="brand"><h1>抚仙湖漫游记</h1><span>FUXIAN LAKE</span></div>
+<div id="actions"><button class="key sq" id="lighting" data-do="lighting" aria-label="切换夜景"></button><button class="key" id="music" data-do="music" aria-label="开启音乐" aria-pressed="false"></button><button class="key" id="switch" data-do="switch"></button></div>
+</header>
+<div id="base">
+<div id="tools"><div id="legend"></div><div class="case" id="zoom"><button data-do="out" aria-label="缩小"></button><button data-do="reset" aria-label="查看全图"></button><button data-do="in" aria-label="放大"></button></div></div>
+<div id="tray" class="case"><section id="selection" aria-live="polite"></section><nav id="bar" aria-label="地图工具"></nav></div>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>
+</div></main>
+<div id="dimmer" hidden></div><section id="sheet" class="case" role="dialog" aria-modal="true" aria-labelledby="heading" hidden tabindex="-1"></section>
+<aside id="recovery" hidden>正在恢复立体地图 <a href="./lite.html">切换轻量地图</a></aside>
+<output id="toast" hidden role="status"></output>
+<noscript>请开启 JavaScript 查看抚仙湖漫游地图。</noscript>
+</body></html>
