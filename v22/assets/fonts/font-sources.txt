@@ -1,0 +1,3 @@
+Cormorant Garamond: Google Fonts, SIL Open Font License. Latin variable subset for 400-600.
+Noto Serif SC: Google Fonts, SIL Open Font License. Three-glyph subset: 抚仙湖.
+All font files served locally; no runtime Google Fonts dependency.
