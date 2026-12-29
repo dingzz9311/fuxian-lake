@@ -1,0 +1,101 @@
+#extras{position:absolute;inset:calc(100% + 14px) 0 auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.nightPass,.parkSwitch{height:38px;border:1px solid #d3edffb8;background:linear-gradient(165deg,#315b8afc,#0b2c56f5);color:white;border-radius:24px;box-shadow:inset 0 1px 3px #e2f6ff47,0 3px 9px #06284744}
+.nightPass{position:relative;padding:0 10px 0 48px;margin-left:4px;gap:6px}
+.nightPass img{position:absolute;width:50px;left:-6px;bottom:-5px;filter:drop-shadow(0 2px 3px #041d3b57)}
+.nightPass strong{font:650 14px/1.25 'PingFang SC',system-ui;letter-spacing:.065em;white-space:nowrap}
+.nightPass svg{color:#ffdd9f}
+.parkSwitch{width:38px;font:700 21px/1 system-ui;background:linear-gradient(#2679bf,#0b4d92);border-color:white;border-radius:50%}
+.parkSwitch[aria-pressed=true]{background:#fff5db;color:#094577}
+.bigP{display:grid;place-items:center;background:#1265ac;color:white;border-radius:10px;width:38px;height:38px;font:bold 23px/1 system-ui;flex:none;border:1px solid #fff9}
+#pins .carPin{z-index:1;display:flex;flex-direction:column;gap:0;width:31px;height:31px;padding:0;background:#08518d;color:white;border:1.5px solid white;border-radius:9px;box-shadow:0 3px 6px #1515157a}
+.pinStem{position:absolute;transform-origin:left center;height:1.5px;background:white;filter:drop-shadow(0 1px 1px #132d54)}
+.pinStem:before{content:"";position:absolute;left:-3px;top:-3px;width:5px;height:5px;background:#095593;border:1.5px solid white;border-radius:50%}
+.parking #selection .placeTitle small{white-space:normal;line-height:1.35;font-size:11px;text-wrap:balance}
+.playbill h4{margin:0;padding:7px 11px;color:#285786;font-size:12px;background:#e5f1ff;letter-spacing:.06em}
+.carPin b{background:none;height:18px;font-size:15px}
+.carPin small{font-weight:650;font-size:11px}
+#pins .carPin.chosen{background:#cf4628;z-index:1}
+.parking #legend [data-do=labels],.parking #legend [data-do=passage]{display:none}
+.lotRow{display:flex;width:100%;text-align:left;gap:12px;min-height:62px;padding:10px 2px;border-bottom:1px solid #ddd6c7}
+.lotRow span{flex:1;font-size:15px}
+.lotRow small,.session small{display:block;margin-top:4px;font-weight:450;font-size:12px;color:#546576}
+.billShortcut{color:#17558c;background:#dfedff}
+#sheet.agenda{height:min(83dvh,830px);background:#f1f7ff;border-top:1px solid #c9dff7}
+#sheet.agenda .grip{min-height:52px;color:#102f55}
+#sheet.agenda .grip small{color:#396492}
+.agenda .scroll{padding:3px 10px 14px;scroll-padding-top:50px}
+.billArt{width:100%;position:relative;overflow:hidden;display:flex;align-items:start;flex-direction:column;gap:5px;padding-left:6%;aspect-ratio:2.73;border-radius:17px;background:#163962 url(midwinter.svg) center/cover;color:#fff}
+.billArt b{font-size:clamp(19px,5.8vw,28px);letter-spacing:.09em;text-shadow:0 1px 8px #151515aa}
+.billArt small{color:#ffe2ac;letter-spacing:1.3px;font-size:12px}
+.billArt span{font-size:11px;font-weight:500;color:#d2eaff;margin-top:4px}
+.billNav{display:flex;align-items:center;gap:3px;position:sticky;top:-4px;background:#f1f7ff;padding:10px 0;border-bottom:1px solid #d1e1f2;z-index:1}
+.billNav button,.billNav select{flex:1 0 auto;font-size:13px;border-radius:18px;height:36px;padding:0 8px;color:#254568;white-space:nowrap}
+.billNav button[aria-pressed=true]{color:white;background:#155283}
+.billNav select{background:#fff;border:1px solid #c1d4e6;font-weight:600;width:107px;max-width:116px;flex:none}
+.billCaption{display:flex;align-items:center;justify-content:space-between;font-size:20px;color:#163459;margin-top:6px}
+.posterLink{color:#155283;font-size:13px;min-height:36px}
+.hint{font-size:12.5px;color:#52657c;line-height:1.6}
+.playbill{margin-top:13px;background:white;border:1px solid #cfdeee;border-radius:15px;overflow:hidden;color:#193557}
+.playbill header{display:flex;justify-content:space-between;align-items:center;gap:3px;padding:10px 11px;color:#f7fbff;background:linear-gradient(115deg,#0c274f,#356898)}
+.playbill header small{font-size:12px;color:#ffdaa2}
+.playbill header h3{font-size:16px;margin:3px 0 0}
+.playbill header button{border:1px solid #fff8;border-radius:16px;min-height:32px;padding:0 9px;white-space:nowrap;font-size:12px}
+.session{display:flex;width:100%;justify-content:space-between;text-align:left;min-height:55px;padding:10px;gap:7px;border-bottom:1px solid #e3ecf5}
+.session:last-child{border:0}
+.session span{flex:1;line-height:1.55}
+.session time{font:650 13px/1.55 system-ui;font-variant-numeric:tabular-nums;color:#125491;text-align:right}
+.session i{font:21px/1 system-ui;color:#7092ba}
+.billFoot{display:flex;gap:12px;justify-content:space-around;align-items:center;padding:10px 10px 3px;box-shadow:0 -8px 14px #1634590c}
+.billFoot button{flex:1;color:#31547e;font-size:13px;height:42px}
+.billFoot .celebrate{flex:1.4;color:white;background:linear-gradient(120deg,#133d6a,#2563a3);border-radius:23px;font-size:15px}
+.noShow{padding:32px 8px;text-align:center}.noShow button,.posterBack{color:#155283;padding:10px}
+.footnote{text-align:center;margin:16px auto 0}
+.posterView .scroll{touch-action:pan-x pan-y;overflow:auto}
+.posterZoom{display:block;width:100%;touch-action:pan-x pan-y;cursor:zoom-in}
+.posterZoom.magnify{width:220%;cursor:zoom-out}
+.posterZoom img{width:100%}
+.posterBack{position:sticky;left:0;top:0;background:var(--paper);border-radius:18px}
+#flurries{display:none;pointer-events:none;position:absolute;inset:0;z-index:1;overflow:hidden}
+
+.winter #flurries{display:block;background:linear-gradient(#00193136,transparent 19%,transparent 76%,#061b3938)}
+#flurries i{position:absolute;top:-10px;width:2px;height:2px;border-radius:50%;background:white;box-shadow:0 0 4px white;animation:flakes 10s linear infinite}
+#flurries i:nth-child(5n){width:4px;height:4px;filter:blur(1px)}
+#flurries i:nth-child(9n){width:8px;height:8px;filter:blur(3px)}
+@keyframes flakes{0%{opacity:0;transform:translate3d(-8px,0,0)}12%{opacity:.92}55%{opacity:.58;transform:translate3d(24px,51vh,0)}100%{opacity:0;transform:translate3d(-7px,98vh,0)}}
+#game.winter{color:white;background:#13335e;--paper:#112e54}
+.winter :is(.key,#zoom,#tray,#zoneStops),#game.winter .label:not(.hot){color:#f3faff;background:linear-gradient(164deg,#1e4571f5,#0b2447f5);border-color:#bee8ff70;box-shadow:inset 0 1px #def4ff52,0 3px 10px #0415363d}
+#game.winter .label:not(.hot){background:#0e2d54e8;border-radius:8px;font-weight:560;box-shadow:inset 0 0 0 1px #d3ebff40,0 2px 5px #11274b42}
+#game.winter :is(#lighting,.gold,.label.hot,#zoneStops .current,#music[aria-pressed=true]){color:#172e4e;background:linear-gradient(#fff3d7,#ffd090);border-color:#ffefd2;box-shadow:0 2px 9px #ffd18533}
+.winter #brand span,.winter #bar svg{color:#cde8ff}
+.winter .placeTitle small{color:#c5def6}
+.winter #tray{background:linear-gradient(160deg,#1d4168fa,#0b2243fa)}
+.winter #selection .thumb:not(.real){width:52px}
+#game.winter~#sheet{--paper:#f1f7ff;--fill:#f1f7ff;--ink:#173965;background:var(--paper);color:var(--ink)}
+.playbill header button{width:32px;font-size:17px}
+@media(max-width:359px){.billNav button{padding:0 5px}.billNav select{font-size:12px;width:99px}.parking #selection small{font-size:10px}.parking .bigP{display:none}.nightPass strong{font-size:13px}}
+@media(orientation:landscape) and (max-height:490px){#extras{inset:0 auto auto 49%;transform:translateX(-50%);gap:10px}.nightPass strong{font-size:12px}.nightPass img{width:40px;bottom:-2px}.nightPass{padding-left:36px}#sheet.agenda{height:96dvh}.billArt{aspect-ratio:4}}
+@media(orientation:landscape) and (max-height:490px) and (max-width:690px){
+ #extras{left:50%;gap:5px}
+ #actions{gap:3px}
+ #actions #switch{padding-inline:7px}
+ .nightPass{padding-right:6px;gap:2px}
+ #head h1{font-size:min(2.75vw,17px)}
+ #brand span{font-size:9px}
+ #actions button,.parkSwitch{min-height:34px;height:34px}
+ #actions .sq,#music,.parkSwitch{width:34px}
+}
+@media(orientation:landscape) and (max-height:490px) and (max-width:550px){
+ #brand span,#switch svg,.nightPass svg{display:none}
+ .nightPass strong{font-size:11px}
+ #extras{left:47%}
+}
+#boughs{display:none;position:absolute;bottom:0;left:0;width:100%;height:clamp(145px,25dvh,246px)}
+@media(orientation:portrait){.winter.overview #boughs{display:block}}
+@media(prefers-reduced-motion:reduce){#flurries i{display:none}}
+.winterWheel{width:50px;height:50px;border-radius:50%;background:url(midwinter.svg) 86% 51%/340% auto;box-shadow:0 0 0 1px #a8d3f481}
+@media(max-width:359px){.winterWheel{display:none}}
+#game.winter.street:not(.arrivalScene) #sky[data-tall]{background:#163967}
+#game.winter #credit{color:#d6eaf9}
+#game.winter~#sheet .grip:before{background:#a4bbd2}
+#game.winter~#sheet .key{background:#fff;border-color:#dce8f4;box-shadow:0 2px 5px #1a4d8321}
+#game.winter~#sheet .gold,#game.winter~#sheet .filters .on{background:#195488;color:white}
