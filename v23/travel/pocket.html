@@ -116,7 +116,8 @@ footer a{display:inline-block;padding:10px 18px}
 (function(){
  const get=id=>document.getElementById(id),day=get('day'),kind=get('kind'),bar=get('filters');
  const list=Array.from(document.querySelectorAll('article'));
- const today=Math.floor((Date.now()+8*3600000-1797033600000)/86400000);
+ const localIndex=()=>Math.floor((Date.now()+8*3600000-1797033600000)/86400000);
+ let today=localIndex(),follow=true;
  function filter(){
   const date=Number(day.value),tab=kind.value;
   let count=0;
@@ -135,8 +136,27 @@ footer a{display:inline-block;padding:10px 18px}
  if(today>=0&&today<23){
   day.options[today+1].textContent+=' · 今天';day.value=String(today);
  }
- for(const el of [day,kind])el.addEventListener('change',filter);
- for(const b of bar.querySelectorAll('button'))b.addEventListener('click',()=>{day.value=b.dataset.pick;filter()});
+ let clock;
+ function rollover(){
+  clearTimeout(clock);
+  if(document.hidden)return;
+  const next=localIndex();
+  if(next!==today){
+   if(today>=0&&today<23)day.options[today+1].textContent=day.options[today+1].textContent.replace(' · 今天','');
+   today=next;
+   const inSeason=today>=0&&today<23;
+   if(inSeason)day.options[today+1].textContent+=' · 今天';
+   if(follow)day.value=inSeason?String(today):'-1';
+   filter()
+  }
+  clock=setTimeout(rollover,86400030-(Date.now()+8*3600000)%86400000)
+ }
+ if(window.addEventListener){
+  document.addEventListener('visibilitychange',rollover);window.addEventListener('pageshow',rollover);rollover()
+ }
+ kind.addEventListener('change',filter);
+ day.addEventListener('change',()=>{follow=false;filter()});
+ for(const b of bar.querySelectorAll('button'))b.addEventListener('click',()=>{follow=false;day.value=b.dataset.pick;filter()});
  filter();bar.hidden=false;
  // Re-align direct links after filtering reduces the schedule height.
  if(window.location&&location.hash==='#lake')get('lake').scrollIntoView();

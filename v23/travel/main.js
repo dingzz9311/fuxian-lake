@@ -14,8 +14,19 @@ const sprite=id=>photo(outside[id].image,'pix');
 const list=()=>park?parkIDs:lakeIDs, selected=()=>park?parkId:chosen;
 const get=(id,inner=park)=>inner?inside[id]:outside[id],title=(id,inner=park)=>short[id]||get(id,inner).name;
 let saved=[],seen=[],historyOK=location.protocol!=='file:',panel='',previousFocus,toastTimer;
-try{let ev=JSON.parse(localStorage.getItem('lake-v20-collection')||localStorage.getItem('lake-px1')||'{}');saved=ev.saved.filter(k=>typeof k==='string'&&get(k.slice(1),k[0]==='p'));seen=ev.seen.filter(k=>outside[k])}catch{}
-function store(){try{localStorage.setItem('lake-v20-collection',JSON.stringify({saved,seen}))}catch{toast('浏览器限制存储，本次浏览有效')}}
+const collection='lake-v20-collection';
+let sessionBag=false;
+function readBag(){
+ if(sessionBag)return;
+ try{
+  const ev=JSON.parse(localStorage.getItem(collection)||localStorage.getItem('lake-px1')||'{}');
+  saved=[...new Set((Array.isArray(ev.saved)?ev.saved:[]).filter(k=>typeof k==='string'&&
+   (k[0]==='p'?parkIDs:k[0]==='l'?lakeIDs:[]).includes(k.slice(1))))];
+  seen=[...new Set((Array.isArray(ev.seen)?ev.seen:[]).filter(k=>lakeIDs.includes(k)))];
+ }catch{}
+}
+readBag();
+function store(){try{localStorage.setItem(collection,JSON.stringify({saved,seen}));sessionBag=false}catch{sessionBag=true;toast('浏览器限制存储，本次浏览有效')}}
 function toast(s){let n=$('#toast');clearTimeout(toastTimer);n.textContent=s;n.hidden=false;toastTimer=setTimeout(()=>n.hidden=true,2100)}
 const addHistory=()=>{if(historyOK)try{history.pushState({pixel:true,park,panel},'',location.pathname+location.search+(park?'#resort':''))}catch{historyOK=false}};
 function drawSound(){let b=$('#music'),on=music.isOn();b.innerHTML=ico(on?'note':'muted',22);b.setAttribute('aria-label',on?'关闭音乐':'开启音乐');b.setAttribute('aria-pressed',String(on))}
@@ -99,6 +110,16 @@ function rememberLot(key){
  toast(key?'已记录车场，可在行囊中找车':'已清除停车记录')}catch{toast('浏览器限制存储，记录仅在本次有效')}
  if(parking){dock();renderPins()}else if(panel==='我的行囊')bag()
 }
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&![collection,'fx-car-v20'].includes(e.key))return;
+ if(e.key===null||e.key===collection)readBag();
+ if(e.key===null||e.key==='fx-car-v20'){
+   try{const k=localStorage.getItem('fx-car-v20');car=Object.hasOwn(lots,k)?k:''}catch{}
+ }
+ if(panel==='我的行囊'){const y=$('#sheet .scroll').scrollTop;bag();$('#sheet .scroll').scrollTop=y}
+ else if($('#sheet [data-do=save]'))refreshSave();
+ dock();if(parking)renderPins()
+});
 let parking='',winter=false,beforeWinter=false,programTab='park',programDate=-1,programOrigin='',lastScroll=0;
 const badge=D.createElement('div');
 badge.id='extras';
@@ -181,20 +202,44 @@ function setWinter(enable){
  const sky=$('#sky');sky._view='';skyline(sky,W,sky.clientHeight);
  frame();world.paint(time);animate()
 }
+// Follow "today" across Beijing midnight, but never move an explicitly
+// selected date. Refresh only when a visible row or date actually changes.
+let followToday=false,billTimer=0,billMarkup='';
+function scheduleBill(){
+ clearTimeout(billTimer);
+ if(!D.hidden&&sheet.classList.contains('agenda'))
+  billTimer=setTimeout(refreshBill,60030-Date.now()%60000)
+}
+function refreshBill(){
+ if(D.hidden||!sheet.classList.contains('agenda'))return scheduleBill();
+ if(followToday)programDate=WinterGuide.localDay().index;
+ const updated=WinterGuide.guide(programTab,programDate,programOrigin);
+ if(updated===billMarkup)return scheduleBill();
+ const active=D.activeElement;
+ const focus=active?.id==='billDate'?'#billDate':active?.dataset.slot?'[data-slot="'+active.dataset.slot+'"]':null;
+ const match=sheet.querySelector('.matched')?.dataset.slot;
+ program(programTab,$('#sheet .scroll').scrollTop);
+ if(match)sheet.querySelector('[data-slot="'+match+'"]')?.classList.add('matched');
+ if(focus)sheet.querySelector(focus)?.focus({preventScroll:true})
+}
+D.addEventListener('visibilitychange',refreshBill);
+window.addEventListener('pageshow',refreshBill);
 function program(tab,restoreTop=0){
  programTab=tab;
- page('仙湖奇迹夜',WinterGuide.guide(tab,programDate,programOrigin),'12.12 – 1.3');
- sheet.classList.add('agenda');
+ if(followToday)programDate=WinterGuide.localDay().index;
+ billMarkup=WinterGuide.guide(tab,programDate,programOrigin);
+ page('仙湖奇迹夜',billMarkup,'12.12 – 1.3');
+ sheet.classList.add('agenda');scheduleBill();
  const sc=sheet.querySelector('.scroll');
  sc.scrollTop=restoreTop;
- $('#billDate').onchange=e=>{programDate=+e.target.value;program(tab,sc.querySelector('.billArt').offsetHeight)};
+ $('#billDate').onchange=e=>{followToday=false;programDate=+e.target.value;program(tab,sc.querySelector('.billArt').offsetHeight)};
  sc.after(Object.assign(D.createElement('div'),{className:'billFoot',innerHTML:btn('winterOff','退出双旦主题')+btn('toPark','看双旦地图'+ico('right',14),'celebrate')}));
 }
 function startProgram(origin){
  guide=null;
  if(!park&&panel)return goBack(()=>startProgram(origin));
  programOrigin=origin;
- if(!winter)programDate=-1;
+ if(!winter){followToday=false;programDate=-1}
  setWinter(true);
  program(WinterGuide.tabFor(origin)||'park')
 }
@@ -367,6 +412,13 @@ const stops={
  happy:[...SURVEY.cameras.happy.map(v=>[v.label]),['入谷','pets']]
 };
 let districtZoom=0;
+const petViews=['valley','play','lemur','hornbill','alpaca','flamingo'];
+function viewKey(spot){
+ if(spot==='shore')return beachView===2?'east':'west';
+ if(spot==='visitor')return arrival?'front':'';
+ if(spot==='pets')return petViews[districtZoom];
+ return (spot==='baoli'?BAY.views:SURVEY.cameras[spot])?.[districtZoom]?.key
+}
 const zones=D.createElement('nav');
 zones.id='zoneStops';zones.hidden=true;zones.setAttribute('aria-label','分区近看');G.append(zones);
 function zoneMenu(){
@@ -703,10 +755,10 @@ function syncMapURL(overview=false){
    const u=new URL(location.href);
    if(LakeLight.enabled)u.searchParams.set('gi','1');else u.searchParams.delete('gi');
    const spot=overview?'':park?(beachView?'shore':passage?'entry':archway?'through':parkId):zoomed?chosen:'';
-   const view=park&&spot&&!aerial&&(SURVEY.cameras[spot]||(spot==='baoli'?BAY.views:[]))[districtZoom];
+   const view=park&&spot&&!aerial&&viewKey(spot);
    if(spot)u.searchParams.set('spot',spot);else u.searchParams.delete('spot');
    if(!overview&&park&&parking)u.searchParams.set('lot',parking);else u.searchParams.delete('lot');
-   if(view)u.searchParams.set('view',view.key);else u.searchParams.delete('view');
+   if(view)u.searchParams.set('view',view);else u.searchParams.delete('view');
    u.searchParams.set('night',(winter&&park?beforeWinter:window.nightMode)?'1':'0');
    if(park&&winter)u.searchParams.set('winter','1');else u.searchParams.delete('winter');
    u.hash=park?'resort':'';
@@ -715,7 +767,7 @@ function syncMapURL(overview=false){
 }
 const overviewURL=()=>syncMapURL(true);
 function leave(){
- park=false;aerial=false;labels=true;overviewURL();initScene();
+ park=false;parkId='';aerial=false;labels=true;overviewURL();initScene();
  if(restore&&restore.w===W&&restore.h===H){zoomed=restore.near;aim(restore.state,false)}music.mode('lake')
 }
 function compare(){
@@ -1014,14 +1066,14 @@ tray.addEventListener('pointercancel',()=>first=null);
 let panelId='',whichPhoto=0,album=[],panelPark=false,locTab='',bagTab='saved',panelReturn=null;
 const page=(heading,inner,info='')=>{
  if(!panel){previousFocus=D.activeElement;G.inert=true;shade.hidden=sheet.hidden=false;addHistory()}
- sheet.classList.remove('agenda','posterView','catalogue');
+ clearTimeout(billTimer);sheet.classList.remove('agenda','posterView','catalogue');
  panel=heading;$('#toast').hidden=true;clearTimeout(timeout);
  const back=panelReturn&&['园区目录','环湖地点','沿途地点','我的行囊'].includes(panelReturn)&&['园区探索','湖畔漫游'].includes(heading);
  sheet.innerHTML='<div class="grip">'+(back?btn('return',ico('left',20),'key sq','返回'+panelReturn):btn('home',ico('home',22),'key sq','返回地图'))+'<strong id="heading">'+heading+'</strong><small>'+info+'</small>'+btn('close',ico('close',16),'key sq','关闭')+'</div><div class="scroll">'+inner+'</div>';
  sheet.focus({preventScroll:true})
 };
 function hide(){
- sheet.classList.remove('agenda','posterView','catalogue');
+ clearTimeout(billTimer);sheet.classList.remove('agenda','posterView','catalogue');
  G.inert=false;shade.hidden=sheet.hidden=true;panel='';sheet.innerHTML='';panelReturn=null;sheet.style.transform='';
  previousFocus?.focus?.({preventScroll:true});if(G.clientHeight!==H||G.clientWidth!==allW)layout();animate()
 }
@@ -1035,7 +1087,9 @@ function goBack(cb){
 window.addEventListener('popstate',e=>{
  const wasPanel=!!panel;
  if(panel)hide();
- if(!!e.state?.park!==park){if(park)leave();else enter(false)}
+ // Returning to a shared fragment may produce a null history state.
+ const targetPark=e.state?.park??(location.hash==='#resort');
+ if(targetPark!==park){if(park)leave();else enter(false)}
  const next=after;backing=false;after=null;next?.();
  if(wasPanel&&!panel&&!backing)syncMapURL()
 });
@@ -1178,10 +1232,10 @@ async function copySpot(){
  url.hash=panelPark?'resort':'';url.search='';
  if(LakeLight.enabled)url.searchParams.set('gi','1');
  if(panelPark&&winter)url.searchParams.set('winter','1');
- url.searchParams.set('night',window.nightMode?'1':'0');
+ url.searchParams.set('night',(panelPark&&winter?beforeWinter:window.nightMode)?'1':'0');
  url.searchParams.set('spot',panelId);
- const view=panelPark&&panelId===parkId&&!aerial&&(SURVEY.cameras[parkId]||(parkId==='baoli'?BAY.views:[]))[districtZoom];
- if(view)url.searchParams.set('view',view.key);
+ const view=panelPark&&panelId===parkId&&!aerial&&viewKey(parkId);
+ if(view)url.searchParams.set('view',view);
  try{await navigator.clipboard.writeText(url.href);toast('地点链接已复制')}catch{
    const input=D.createElement('input');input.className='search';input.value=url.href;input.readOnly=true;
    $('.copySpot').replaceWith(input);input.focus();input.select();toast('长按复制这条链接')
@@ -1274,9 +1328,9 @@ D.addEventListener('click',async e=>{
  case 'rewind':guideStep(guide.index-1);break;
  case 'advance':guideStep(guide.index+1);break;
  case 'stop':reset();break;
- case 'program':startProgram(v||parkId);break;
+ case 'program':startProgram(v||(park&&!parking&&!aerial?parkId:''));break;
  case 'event':{
-   programDate=-1;startProgram(WinterGuide.sections[+v.split('.')[0]][3]);
+   followToday=false;programDate=-1;startProgram(WinterGuide.sections[+v.split('.')[0]][3]);
    const hit=sheet.querySelector('[data-slot="'+v+'"]');
    if(hit){
      hit.classList.add('matched');
@@ -1286,7 +1340,7 @@ D.addEventListener('click',async e=>{
    break
  }
  case 'bill':program(v,$('#sheet .scroll').scrollTop>30?$('.billArt').offsetHeight:0);break;
- case 'date':case 'allDates':programDate=a==='date'?Number(v):-1;program(programTab,$('.billArt').offsetHeight);break;
+ case 'date':case 'allDates':programDate=a==='date'?Number(v):-1;followToday=programDate>=0&&programDate===WinterGuide.localDay().index;program(programTab,$('.billArt').offsetHeight);break;
  case 'poster':poster(v);break;
  case 'posterBack':program(programTab,lastScroll);break;
  case 'enlarge':el.classList.toggle('magnify');break;
@@ -1329,7 +1383,7 @@ D.addEventListener('click',async e=>{
  case 'pier':shoreView(beachView===1?2:1);break;
  case 'passage':if(panel)goBack(()=>tour());else if(passage)reset();else tour();break;
  case 'viewgate':pick('gate');break;
- case 'archway':if(parkId==='visitor'){arrival=!arrival;focus(parkId)}else{toggleArch(!archway);focus('gate');syncMapURL()}break;
+ case 'archway':if(parkId==='visitor'){arrival=!arrival;focus(parkId);syncMapURL()}else{toggleArch(!archway);focus('gate');syncMapURL()}break;
 
  case 'oceanother':details(panelId==='ocean'?'dolphins':'ocean',true);break;
  case 'detail':details(selected());break;
@@ -1349,11 +1403,11 @@ D.addEventListener('click',async e=>{
  case 'about':about();break;
  case 'routes':routes();break;
  case 'trip':trip(+v);break;
- case 'saveTrip':saved=[...new Set([...saved,...itinerary()[v][2].map(i=>(park?'p':'l')+i)])];store();controls();bagTab='saved';bag();effect('save');toast('沿途地点已加入行囊');break;
+ case 'saveTrip':readBag();saved=[...new Set([...saved,...itinerary()[v][2].map(i=>(park?'p':'l')+i)])];store();controls();bagTab='saved';bag();effect('save');toast('沿途地点已加入行囊');break;
  case 'save':{
-  let k=keyFor(),on=saved.includes(k);saved=on?saved.filter(z=>z!==k):[...saved,k];
+  readBag();let k=keyFor(),on=saved.includes(k);saved=on?saved.filter(z=>z!==k):[...saved,k];
   effect('save');toast(on?'已移出行囊':'已加入行囊');store();refreshSave();controls();break}
- case 'stamp':if(seen.includes(panelId)){bagTab='seen';bag()}else{seen.push(panelId);effect('save');toast('已点亮 · '+title(panelId,false));store();refreshSave()}break
+ case 'stamp':readBag();if(seen.includes(panelId)){bagTab='seen';bag()}else{seen.push(panelId);effect('save');toast('已点亮 · '+title(panelId,false));store();refreshSave()}break
  }
 });
 D.addEventListener('keydown',e=>{
@@ -1367,7 +1421,8 @@ let wait;
 window.addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!panel&&(G.clientHeight!==H||G.clientWidth!==allW))layout()},110)});
 try{if(history.state?.pixel)history.replaceState(null,'',location.href)}catch{historyOK=false}
 try{
- if(location.hash==='#resort'||['entry','through'].includes(new URLSearchParams(location.search).get('spot'))){if(historyOK)try{history.replaceState(null,'',location.pathname+location.search)}catch{historyOK=false}park=true;addHistory();music.mode('park')}
+ const linked=new URLSearchParams(location.search).get('spot');
+ if(location.hash==='#resort'||['entry','through','shore'].includes(linked)||(parkIDs.includes(linked)&&!lakeIDs.includes(linked))){if(historyOK)try{history.replaceState(null,'',location.pathname+location.search)}catch{historyOK=false}park=true;addHistory();music.mode('park')}
  if(park&&new URLSearchParams(location.search).get('winter')==='1'){
    beforeWinter=window.nightMode;winter=window.nightMode=window.winterMode=true
  }
@@ -1375,12 +1430,14 @@ try{
  const params=new URLSearchParams(location.search),spot=params.get('spot'),lot=params.get('lot');
  if(park&&lot&&(lot==='all'||Object.hasOwn(lots,lot)))findLot(lot,false);
  else if(!park&&lakeIDs.includes(spot)){chosen=spot;dock();focus(spot,false)}
- else if(park&&spot==='shore')shoreView(1,false);
+ else if(park&&spot==='shore')shoreView(params.get('view')==='east'?2:1,false);
  else if(park&&spot==='entry')tour(false);
  else if(park&&spot==='through'){parkId='gate';toggleArch(true);dock();focus('gate',false)}
  else if(park&&parkIDs.includes(spot)){
     parkId=spot;
-    if(parkId==='baoli'||SURVEY.cameras[parkId]){
+    if(spot==='pets')districtZoom=max(0,petViews.indexOf(params.get('view')));
+    else if(spot==='visitor')arrival=params.get('view')==='front';
+    else if(parkId==='baoli'||SURVEY.cameras[parkId]){
       const key=params.get('view');
       const view=spot==='farm'?({beds:'garden',lamb:'camp'}[key]||key):key;
       districtZoom=max(0,(SURVEY.cameras[parkId]||BAY.views).findIndex(v=>v.key===view))
