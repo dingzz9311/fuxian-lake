@@ -1,0 +1,44 @@
+#heliStart{margin:0 8px 0 auto;padding:0 14px 0 10px;height:40px;gap:6px;white-space:nowrap;
+ color:#133756;background:linear-gradient(#fff4ce,#ffda8e);border-radius:24px;
+ font:680 14px/1.2 'PingFang SC',system-ui,sans-serif;box-shadow:0 3px 9px #0003,inset 0 -2px #e5ae52,inset 0 1px #fffdee}
+#heliStart:hover{background:#fff3bb}
+#heliStart:active{transform:translateY(1px)}
+#heliStart svg{flex:none}
+#game.inFlight :is(#base,#head,#path,#pins,#festival,#zoneStops,#portal,#flurries,.archView){visibility:hidden;pointer-events:none}
+#game.inFlight #sky{visibility:hidden;animation:none}
+#heliTour{position:fixed;inset:0;color:white;z-index:3;touch-action:none;--nav:#092744ef;--sun:#ffe2a3;--focus:#ffdb8f;font-size:14px;--rail:max(20px,var(--bt))}
+#heliPoint,#heliExit,#heliBar{position:absolute;display:flex;align-items:center;color:#fff;box-shadow:0 4px 16px #0003;background:var(--nav);border-radius:40px}
+#heliPoint,#heliExit{top:calc(18px + var(--top));height:44px}
+#heliPoint{left:max(6%,env(safe-area-inset-left,0px));font-size:15px;gap:9px;font-weight:650;padding:0 17px 0 12px}
+#heliPoint svg{color:var(--sun)}
+#heliExit{right:max(6%,env(safe-area-inset-right,0px));padding:0 15px 0 10px;gap:3px}
+#heliBar{width:min(88%,490px);left:50%;bottom:var(--rail);transform:translateX(-50%);height:64px;padding:8px 12px 8px 10px;gap:11px}
+#heliPause{background:var(--sun);color:#0b3357;width:44px;height:44px;flex:none;border-radius:50%}
+#heliView{padding:0 6px;border-radius:18px;height:44px;flex:none;white-space:nowrap}
+#heliView svg{color:var(--sun)}
+#heliView:hover,#heliExit:hover{background:#174a71}
+#heliTrack{flex:1;position:relative;min-width:0}
+#heliTime{position:absolute;bottom:1px;left:0;line-height:1;font-size:12px;font-weight:560;font-variant-numeric:tabular-nums;color:#d7ebfa;pointer-events:none}
+#heliSeek{display:block;cursor:pointer;width:100%;height:44px;appearance:none;-webkit-appearance:none;padding-bottom:14px;border:0;touch-action:none;background:transparent}
+#heliSeek::-webkit-slider-runnable-track{border-radius:3px;height:4px;background:linear-gradient(to right,var(--sun) var(--flight),#7291a6 var(--flight))}
+#heliSeek::-moz-range-track{height:4px;border-radius:3px;background:linear-gradient(to right,var(--sun) var(--flight),#7291a6 var(--flight))}
+#heliSeek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;border-radius:50%;width:14px;height:14px;background:var(--sun);margin-top:-5px}
+#heliSeek::-moz-range-thumb{border:none;border-radius:50%;width:14px;height:14px;background:var(--sun)}
+@media(max-width:373px){#heliStart{font-size:12px;padding:0 8px;gap:4px;margin-right:5px}#heliStart svg{width:21px}
+ .park #extras .nightPass{padding:0 7px 0 40px;gap:1px}.park #extras .nightPass img{width:46px}
+ #heliPoint{font-size:13px;padding-inline:10px;gap:6px}#heliExit{font-size:13px;padding-inline:10px}
+ #heliBar{gap:8px;font-size:13px;padding-right:8px}}
+@media(orientation:landscape) and (max-height:490px){
+ #heliStart{margin:0;padding-inline:9px;height:38px;font-size:12px;gap:4px}
+ #heliStart svg{width:22px}
+ #heliBar{bottom:max(7px,var(--bt));width:min(61%,440px);height:52px;padding:4px 10px 4px 5px}
+ #heliPoint,#heliExit{top:max(var(--top),8px);height:38px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:490px) and (max-width:760px){
+ .park #extras{left:50%;gap:6px}.park #extras .nightPass{padding:0 9px 0 34px;gap:1px}
+ .park #extras .nightPass svg{display:none}
+ #heliStart{border-radius:22px}
+}
+@media(orientation:landscape) and (max-height:490px) and (max-width:638px),(max-width:306px){
+ #heliStart{width:39px;padding:0}#heliStart span{display:none}
+}
